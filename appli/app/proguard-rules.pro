@@ -53,6 +53,11 @@
 -keep class * implements com.google.gson.TypeAdapterFactory
 -keep class * implements com.google.gson.JsonSerializer
 -keep class * implements com.google.gson.JsonDeserializer
+# R8 (mode complet) supprime la signature générique des classes anonymes `object : TypeToken<...>() {}`
+# malgré `-keepattributes Signature` : sans ces règles, tout parseur Gson plante au premier appel.
+-keep,allowobfuscation,allowshrinking class com.google.gson.reflect.TypeToken
+-keep,allowobfuscation,allowshrinking class * extends com.google.gson.reflect.TypeToken
+-keepclassmembers,allowobfuscation class * { @com.google.gson.annotations.SerializedName <fields>; }
 -keep class com.audreyRetournayDiet.femSante.data.recipe.** { <fields>; }
 -keep class com.audreyRetournayDiet.femSante.data.media.** { <fields>; }
 -keep class com.audreyRetournayDiet.femSante.data.micronutrient.** { <fields>; }
