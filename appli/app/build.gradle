@@ -5,21 +5,6 @@ plugins {
     id 'com.google.dagger.hilt.android'
 }
 
-afterEvaluate {
-    if (project.hasProperty("android.injected.signing.store.file")) {
-        println "key store path: ${project.property("android.injected.signing.store.file")}"
-    }
-    if (project.hasProperty("android.injected.signing.store.password")) {
-        println "key store password: ${project.property("android.injected.signing.store.password")}"
-    }
-    if (project.hasProperty("android.injected.signing.key.alias")) {
-        println "key alias: ${project.property("android.injected.signing.key.alias")}"
-    }
-    if (project.hasProperty("android.injected.signing.key.password")) {
-        println "key password: ${project.property("android.injected.signing.key.password")}"
-    }
-}
-
 // Secrets locaux (non versionnés) lus depuis local.properties, avec repli sur les
 // variables d'environnement (utile en CI). Ne jamais committer les valeurs réelles.
 def secretProps = new Properties()
