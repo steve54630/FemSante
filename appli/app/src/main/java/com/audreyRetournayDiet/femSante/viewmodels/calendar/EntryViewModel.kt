@@ -77,10 +77,6 @@ class EntryViewModel @Inject constructor(
         _editChannel.value = edit
     }
 
-    fun updateGeneralState(pain: Int, tired: Boolean) {
-        _generalState.value = _generalState.value.copy(painLevel = pain, isTired = tired)
-    }
-
     fun updatePsychologicalState(quality: DayQuality, cause: List<DifficultyCause>, autres: String?) {
         _psychologicalState.value = _psychologicalState.value.copy(
             dayQuality = quality,
@@ -107,14 +103,6 @@ class EntryViewModel @Inject constructor(
             dietMorning = dietMorning,
             dietNoon = dietNoon,
             dietEvening = dietEvening
-        )
-    }
-
-    fun updateSymptomState(pains: List<PainZone>, nausea: Boolean, notes: String?) {
-        _symptomState.value = _symptomState.value.copy(
-            localizedPains = pains,
-            hasNausea = nausea,
-            others = notes
         )
     }
 
