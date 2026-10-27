@@ -47,6 +47,13 @@ class PsychologicalFragment : Fragment(R.layout.fragment_psychological_state) {
 
     private val viewModel: EntryViewModel by activityViewModels()
 
+    /**
+     * Vrai pendant que l'UI se synchronise depuis le ViewModel. Cocher un chip par code déclenche
+     * son listener, qui renverrait au ViewModel des causes et un champ « Autres » pas encore
+     * restaurés et écraserait les données chargées en édition.
+     */
+    private var isApplyingState = false
+
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         Timber.d("onViewCreated : Initialisation de l'état psychologique")
@@ -93,22 +100,27 @@ class PsychologicalFragment : Fragment(R.layout.fragment_psychological_state) {
                 viewModel.psychologicalState.collect { state ->
                     Timber.v("Sync UI : Qualité=${state.dayQuality}, Nb Causes=${state.difficultyCauses.size}")
 
-                    groupQuality.checkChipByTag(state.dayQuality)
-                    groupCauses.checkChipsByTags(state.difficultyCauses)
+                    isApplyingState = true
+                    try {
+                        groupQuality.checkChipByTag(state.dayQuality)
+                        groupCauses.checkChipsByTags(state.difficultyCauses)
 
-                    // Journée BONNE : les causes de difficulté n'ont pas lieu d'être (peu pertinent).
-                    val showCauses = state.dayQuality != DayQuality.BONNE
-                    tvCausesTitle.isVisible = showCauses
-                    groupCauses.isVisible = showCauses
+                        // Journée BONNE : les causes de difficulté n'ont pas lieu d'être (peu pertinent).
+                        val showCauses = state.dayQuality != DayQuality.BONNE
+                        tvCausesTitle.isVisible = showCauses
+                        groupCauses.isVisible = showCauses
 
-                    val hasOther = showCauses && state.difficultyCauses.contains(DifficultyCause.AUTRE)
-                    if (layoutAutres.isVisible != hasOther) {
-                        layoutAutres.isVisible = hasOther
-                    }
+                        val hasOther = showCauses && state.difficultyCauses.contains(DifficultyCause.AUTRE)
+                        if (layoutAutres.isVisible != hasOther) {
+                            layoutAutres.isVisible = hasOther
+                        }
 
-                    // Mise à jour du texte (Anti-boucle pour préserver le curseur)
-                    if (etAutres.text?.toString() != state.autres) {
-                        etAutres.setText(state.autres)
+                        // Mise à jour du texte (Anti-boucle pour préserver le curseur)
+                        if (etAutres.text?.toString() != state.autres) {
+                            etAutres.setText(state.autres)
+                        }
+                    } finally {
+                        isApplyingState = false
                     }
                 }
             }
@@ -125,6 +137,7 @@ class PsychologicalFragment : Fragment(R.layout.fragment_psychological_state) {
         etAutres: TextInputEditText
     ) {
         fun pushUpdate() {
+            if (isApplyingState) return
             val quality = groupQuality.selectedTag<DayQuality>() ?: DayQuality.MOYENNE
             val causes = groupCauses.selectedTags<DifficultyCause>()
             val notes = etAutres.text?.toString()

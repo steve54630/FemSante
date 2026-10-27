@@ -100,7 +100,8 @@ class EntryViewModel @Inject constructor(
     ) {
         _contextState.value = _contextState.value.copy(
             physicalActivity = activity,
-            activityDetail = activityDetail,
+            // Au repos le champ de précision est masqué : on n'en garde pas le texte en mémoire.
+            activityDetail = if (activity == PhysicalActivity.REPOS) null else activityDetail,
             medecineTaken = medicine,
             medicationList = medications,
             dietMorning = dietMorning,

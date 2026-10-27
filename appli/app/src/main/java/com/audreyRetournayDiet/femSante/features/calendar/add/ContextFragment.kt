@@ -37,6 +37,13 @@ class ContextFragment : Fragment(R.layout.fragment_context) {
 
     private val viewModel: EntryViewModel by activityViewModels()
 
+    /**
+     * Vrai pendant que l'UI se synchronise depuis le ViewModel. Cocher un chip par code déclenche
+     * son listener, qui renverrait au ViewModel des champs texte pas encore remplis et écraserait
+     * les données chargées en édition (repas, précision d'activité vidés).
+     */
+    private var isApplyingState = false
+
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
@@ -83,32 +90,37 @@ class ContextFragment : Fragment(R.layout.fragment_context) {
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 viewModel.contextState.collect { state ->
-                    val activity = state.physicalActivity ?: PhysicalActivity.REPOS
-                    group.checkChipByTag(activity)
+                    isApplyingState = true
+                    try {
+                        val activity = state.physicalActivity ?: PhysicalActivity.REPOS
+                        group.checkChipByTag(activity)
 
-                    // Précision d'activité : pas pertinente au repos.
-                    layoutActivityDetail.isVisible = activity != PhysicalActivity.REPOS
-                    if (etActivityDetail.text?.toString() != state.activityDetail) {
-                        etActivityDetail.setText(state.activityDetail)
-                    }
+                        // Précision d'activité : pas pertinente au repos.
+                        layoutActivityDetail.isVisible = activity != PhysicalActivity.REPOS
+                        if (etActivityDetail.text?.toString() != state.activityDetail) {
+                            etActivityDetail.setText(state.activityDetail)
+                        }
 
-                    if (switch.isChecked != state.medecineTaken) {
-                        switch.isChecked = state.medecineTaken
-                    }
-                    layout.isVisible = state.medecineTaken
+                        if (switch.isChecked != state.medecineTaken) {
+                            switch.isChecked = state.medecineTaken
+                        }
+                        layout.isVisible = state.medecineTaken
 
-                    // Mise à jour sécurisée des textes (évite de réinitialiser le curseur)
-                    if (etMed.text?.toString() != state.medicationList) {
-                        etMed.setText(state.medicationList)
-                    }
-                    if (etDietMorning.text?.toString() != state.dietMorning) {
-                        etDietMorning.setText(state.dietMorning)
-                    }
-                    if (etDietNoon.text?.toString() != state.dietNoon) {
-                        etDietNoon.setText(state.dietNoon)
-                    }
-                    if (etDietEvening.text?.toString() != state.dietEvening) {
-                        etDietEvening.setText(state.dietEvening)
+                        // Mise à jour sécurisée des textes (évite de réinitialiser le curseur)
+                        if (etMed.text?.toString() != state.medicationList) {
+                            etMed.setText(state.medicationList)
+                        }
+                        if (etDietMorning.text?.toString() != state.dietMorning) {
+                            etDietMorning.setText(state.dietMorning)
+                        }
+                        if (etDietNoon.text?.toString() != state.dietNoon) {
+                            etDietNoon.setText(state.dietNoon)
+                        }
+                        if (etDietEvening.text?.toString() != state.dietEvening) {
+                            etDietEvening.setText(state.dietEvening)
+                        }
+                    } finally {
+                        isApplyingState = false
                     }
                 }
             }
@@ -129,6 +141,7 @@ class ContextFragment : Fragment(R.layout.fragment_context) {
         etDietEvening: TextInputEditText
     ) {
         fun pushUpdate() {
+            if (isApplyingState) return
             val activity = group.selectedTag<PhysicalActivity>() ?: PhysicalActivity.REPOS
 
             viewModel.updateContextState(
