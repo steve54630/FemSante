@@ -4,6 +4,7 @@ import com.audreyRetournayDiet.femSante.room.dto.DailyEntryFull
 import com.audreyRetournayDiet.femSante.room.entity.BodyMeasurementEntity
 import com.audreyRetournayDiet.femSante.room.entity.CycleDayEntity
 import com.audreyRetournayDiet.femSante.room.type.CycleProfile
+import com.audreyRetournayDiet.femSante.room.type.transitText
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -45,7 +46,9 @@ object MedicalReportBuilder {
             maxPain = pains.maxOrNull(),
             topPainZones = zoneCounts,
             nauseaDaysCount = entries.count { it.symptomsState?.hasNausea == true },
-            medicationDaysCount = entries.count { it.contextState?.medecineTaken == true }
+            medicationDaysCount = entries.count { it.contextState?.medecineTaken == true },
+            constipationDaysCount = entries.count { it.symptomsState?.hasConstipation == true },
+            diarrheaDaysCount = entries.count { it.symptomsState?.hasDiarrhea == true }
         )
 
         val periodDates = cycleDays.filter { it.isPeriod }.map { toDate(it.date) }.toSortedSet()
@@ -95,6 +98,7 @@ object MedicalReportBuilder {
                 nausea = entry?.symptomsState?.hasNausea == true,
                 isPeriod = cycleByDate[date]?.isPeriod == true,
                 notes = entry?.symptomsState?.others?.takeIf { it.isNotBlank() },
+                transit = entry?.symptomsState?.let { transitText(it.hasConstipation, it.hasDiarrhea, it.bristolType) },
                 sleepDurationMinutes = sleepMinutes(entry?.generalState?.bedTimeMinutes, entry?.generalState?.wakeTimeMinutes)
             )
         }

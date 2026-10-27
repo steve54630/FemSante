@@ -132,6 +132,11 @@
     <string name="causes_quality_day">Quelles sont les causes ?</string>
     <string name="other_details">Autres précisions…</string>
     <string name="symptom_nausea">Nausées</string>
+    <string name="symptom_transit_title">Transit</string>
+    <string name="symptom_constipation">Constipation</string>
+    <string name="symptom_diarrhea">Diarrhée</string>
+    <string name="symptom_stool_type_title">Type de selles</string>
+    <string name="symptom_stool_type_unspecified">Non précisé</string>
     <string name="others_symptoms">Autres observations</string>
     <string name="others_symptom_hint">Décrivez d\'autres symptômes…</string>
     <string name="action_save_entry">Enregistrer les choix</string>

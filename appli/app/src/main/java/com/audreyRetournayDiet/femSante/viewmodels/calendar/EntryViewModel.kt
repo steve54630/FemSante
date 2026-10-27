@@ -121,9 +121,27 @@ class EntryViewModel @Inject constructor(
         _generalState.value = _generalState.value.copy(painLevel = maxLevel)
     }
 
-    /** Symptômes hors douleur localisée (nausée, notes) — la douleur passe par la carte. */
-    fun updateSymptomExtras(nausea: Boolean, notes: String?) {
-        _symptomState.value = _symptomState.value.copy(hasNausea = nausea, others = notes)
+    /** Symptômes hors douleur localisée (nausée, transit, notes) — la douleur passe par la carte. */
+    fun updateSymptomExtras(
+        nausea: Boolean,
+        constipation: Boolean,
+        diarrhea: Boolean,
+        stoolType: BristolType,
+        notes: String?
+    ) {
+        // Constipation et diarrhée s'excluent : l'écran n'envoie jamais les deux, la règle est
+        // garantie ici aussi (la constipation l'emporte si une donnée l'enfreint).
+        val onlyDiarrhea = diarrhea && !constipation
+        _symptomState.value = _symptomState.value.copy(
+            hasNausea = nausea,
+            hasConstipation = constipation,
+            hasDiarrhea = onlyDiarrhea,
+            // Un type n'a de sens que pour le choix fait : sinon (liste masquée ou type devenu
+            // incohérent après changement de choix) on n'en garde rien en mémoire.
+            bristolType = stoolType.takeIf { it in BristolType.typesFor(constipation, onlyDiarrhea) }
+                ?: BristolType.NON_RENSEIGNE,
+            others = notes
+        )
     }
 
     /** Fatigue du jour. */

@@ -11,6 +11,7 @@ import com.audreyRetournayDiet.femSante.room.entity.PsychologicalStateEntity
 import com.audreyRetournayDiet.femSante.room.type.DayQuality
 import com.audreyRetournayDiet.femSante.room.type.DifficultyCause
 import com.audreyRetournayDiet.femSante.room.type.PainZone
+import com.audreyRetournayDiet.femSante.room.type.transitText
 import timber.log.Timber
 import java.util.Locale
 
@@ -28,6 +29,11 @@ object CalendarUtils {
             with(entry) {
                 setLine(v, R.id.tvPainByZone, painSummary(symptomsState))
                 setLine(v, R.id.tvHasNausea, if (symptomsState?.hasNausea == true) "Nausées : oui" else null)
+                setLine(
+                    v, R.id.tvTransit,
+                    symptomsState?.let { transitText(it.hasConstipation, it.hasDiarrhea, it.bristolType) }
+                        ?.let { "Transit : $it" }
+                )
                 setLine(v, R.id.tvOtherSymptoms, symptomsState?.others?.takeIf { it.isNotBlank() }?.let { "Notes : $it" })
 
                 setLine(v, R.id.tvDayQuality, "Moral : ${psychologicalState?.dayQuality?.format() ?: "—"}")

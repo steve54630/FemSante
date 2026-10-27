@@ -55,7 +55,19 @@ data class SymptomStateEntity(
     @ColumnInfo(name = "others")
     val others : String? = "",
 
-    /** Transit digestif du jour, selon l'échelle de Bristol (standard médical à 7 types). */
+    /** Constipation du jour — exclusive avec [hasDiarrhea] (un seul des deux par journée). */
+    @ColumnInfo(name = "has_constipation", defaultValue = "0")
+    val hasConstipation: Boolean = false,
+
+    /** Diarrhée du jour — exclusive avec [hasConstipation]. */
+    @ColumnInfo(name = "has_diarrhea", defaultValue = "0")
+    val hasDiarrhea: Boolean = false,
+
+    /**
+     * Type de selles selon l'échelle de Bristol : types 1 à 3 avec une constipation, 5 à 7 avec
+     * une diarrhée (voir [BristolType.typesFor]). Reste à [BristolType.NON_RENSEIGNE] sans
+     * constipation ni diarrhée.
+     */
     @ColumnInfo(name = "bristol_type", defaultValue = "NON_RENSEIGNE")
     val bristolType: BristolType = BristolType.NON_RENSEIGNE,
 

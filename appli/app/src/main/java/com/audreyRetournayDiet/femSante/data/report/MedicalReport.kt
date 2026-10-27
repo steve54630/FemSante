@@ -51,7 +51,10 @@ data class SymptomSummary(
     /** Zones de douleur les plus fréquentes, décroissant (zone → nombre de jours). */
     val topPainZones: List<Pair<PainZone, Int>>,
     val nauseaDaysCount: Int,
-    val medicationDaysCount: Int
+    val medicationDaysCount: Int,
+    /** Jours avec constipation / diarrhée : ne compte que les journées saisies depuis l'ajout du champ. */
+    val constipationDaysCount: Int = 0,
+    val diarrheaDaysCount: Int = 0
 )
 
 /** Une ligne du journal chronologique (un jour ayant au moins une saisie journal ou cycle). */
@@ -62,6 +65,8 @@ data class DayLine(
     val nausea: Boolean,
     val isPeriod: Boolean,
     val notes: String?,
+    /** Transit du jour (constipation / diarrhée et type de selles), null si rien à signaler. */
+    val transit: String? = null,
     /** Durée de sommeil du jour en minutes, si coucher + réveil renseignés. */
     val sleepDurationMinutes: Int? = null
 )

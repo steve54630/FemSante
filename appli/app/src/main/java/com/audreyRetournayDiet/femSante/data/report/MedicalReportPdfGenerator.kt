@@ -85,6 +85,8 @@ class MedicalReportPdfGenerator {
             else s.topPainZones.joinToString(", ") { (zone, count) -> "${painZoneLabel(zone)} ($count j)" }
         )
         w.field("Jours avec nausées", s.nauseaDaysCount.toString())
+        w.field("Jours avec constipation", s.constipationDaysCount.toString())
+        w.field("Jours avec diarrhée", s.diarrheaDaysCount.toString())
         w.field("Jours avec prise de médicament", s.medicationDaysCount.toString())
         w.gap(14f)
     }
@@ -133,12 +135,16 @@ class MedicalReportPdfGenerator {
         day.sleepDurationMinutes?.let { parts.add("sommeil ${formatDuration(it)}") }
         val summary = if (parts.isEmpty()) "—" else parts.joinToString(" · ")
 
-        // On garde une ligne (date + résumé) solidaire de ses notes éventuelles.
+        // Le transit a sa propre ligne indentée (le résumé ne passe pas à la ligne et déborderait).
+        val transitLines = day.transit?.let { wrapLines("Transit : $it", notesPaint, CONTENT_WIDTH - 16f) } ?: emptyList()
+
+        // On garde une ligne (date + résumé) solidaire de ses lignes de détail éventuelles.
         val notesLines = day.notes?.takeIf { it.isNotBlank() }
             ?.let { wrapLines("Notes : $it", notesPaint, CONTENT_WIDTH - 16f) } ?: emptyList()
-        w.ensureSpace(LINE_HEIGHT + notesLines.size * NOTE_LINE_HEIGHT + 6f)
+        w.ensureSpace(LINE_HEIGHT + (transitLines.size + notesLines.size) * NOTE_LINE_HEIGHT + 6f)
 
         w.text("${day.date.format(dayFormat)} — $summary", valuePaint)
+        transitLines.forEach { w.indentedText(it, notesPaint, 16f) }
         notesLines.forEach { w.indentedText(it, notesPaint, 16f) }
         w.gap(6f)
     }

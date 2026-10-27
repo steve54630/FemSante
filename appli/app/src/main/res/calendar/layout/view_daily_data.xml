@@ -86,6 +86,11 @@
                 tools:text="Nausées : oui" />
 
             <TextView
+                android:id="@+id/tvTransit"
+                style="@style/SummaryDetailStyle"
+                tools:text="Transit : diarrhée (type 7 : liquide, sans morceaux solides)" />
+
+            <TextView
                 android:id="@+id/tvOtherSymptoms"
                 style="@style/SummaryDetailStyle"
                 tools:text="Notes : ..." />

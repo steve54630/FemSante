@@ -6,6 +6,7 @@ import com.audreyRetournayDiet.femSante.room.entity.CycleDayEntity
 import com.audreyRetournayDiet.femSante.room.entity.DailyEntryEntity
 import com.audreyRetournayDiet.femSante.room.entity.GeneralStateEntity
 import com.audreyRetournayDiet.femSante.room.entity.SymptomStateEntity
+import com.audreyRetournayDiet.femSante.room.type.BristolType
 import com.audreyRetournayDiet.femSante.room.type.CycleProfile
 import com.audreyRetournayDiet.femSante.room.type.PainZone
 import org.junit.Assert.assertEquals
@@ -28,15 +29,41 @@ class MedicalReportBuilderTest {
 
     private fun entry(
         date: LocalDate, pain: Int, zones: List<PainZone>, nausea: Boolean, notes: String? = null,
-        bed: Int? = null, wake: Int? = null, measurement: BodyMeasurementEntity? = null
+        bed: Int? = null, wake: Int? = null, measurement: BodyMeasurementEntity? = null,
+        constipation: Boolean = false, diarrhea: Boolean = false, stool: BristolType = BristolType.NON_RENSEIGNE
     ) = DailyEntryFull(
         dailyEntry = DailyEntryEntity(userId = userId, date = ts(date)),
         generalState = GeneralStateEntity(entryId = 0L, painLevel = pain, bedTimeMinutes = bed, wakeTimeMinutes = wake),
         psychologicalState = null,
-        symptomsState = SymptomStateEntity(entryId = 0L, localizedPains = zones, hasNausea = nausea, others = notes ?: ""),
+        symptomsState = SymptomStateEntity(
+            entryId = 0L, localizedPains = zones, hasNausea = nausea, others = notes ?: "",
+            hasConstipation = constipation, hasDiarrhea = diarrhea, bristolType = stool
+        ),
         contextState = null,
         measurement = measurement
     )
+
+    @Test
+    fun `transit compte les jours et detaille chaque journee`() {
+        val entries = listOf(
+            entry(d1, pain = 3, zones = emptyList(), nausea = false, constipation = true),
+            entry(d1.plusDays(1), pain = 3, zones = emptyList(), nausea = false, diarrhea = true, stool = BristolType.TYPE_7),
+            entry(d1.plusDays(2), pain = 3, zones = emptyList(), nausea = false, constipation = true, stool = BristolType.TYPE_2),
+            entry(d1.plusDays(3), pain = 3, zones = emptyList(), nausea = false)
+        )
+
+        val report = MedicalReportBuilder.build(
+            from = d1, to = d1.plusDays(10),
+            entries = entries, cycleDays = emptyList(), profile = CycleProfile.REGULIER
+        )
+
+        assertEquals(2, report.symptoms.constipationDaysCount)
+        assertEquals(1, report.symptoms.diarrheaDaysCount)
+        assertEquals("constipation", report.days[0].transit)
+        assertEquals("diarrhée (type 7 : liquide, sans morceaux solides)", report.days[1].transit)
+        assertEquals("constipation (type 2 : en forme de saucisse, grumeleuse)", report.days[2].transit)
+        assertNull(report.days[3].transit)
+    }
 
     @Test
     fun `synthese symptomes correcte`() {
