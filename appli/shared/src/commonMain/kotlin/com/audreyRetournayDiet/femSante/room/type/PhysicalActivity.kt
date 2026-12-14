@@ -1,7 +1,5 @@
 package com.audreyRetournayDiet.femSante.room.type
 
-import com.audreyRetournayDiet.femSante.room.converter.ActivityConverter
-
 /**
  * Représente l'intensité de l'effort physique fourni durant la journée.
  *
@@ -11,7 +9,7 @@ import com.audreyRetournayDiet.femSante.room.converter.ActivityConverter
  * ou exacerbe certains symptômes (douleurs pelviennes, transit).
  *
  * ### Persistance :
- * Converti en String par [ActivityConverter] pour le stockage SQLite.
+ * Converti en String par [com.audreyRetournayDiet.femSante.room.converter.ActivityConverter] pour le stockage SQLite.
  */
 enum class PhysicalActivity {
     /** * Activité minimale ou sédentaire.

@@ -1,15 +1,10 @@
 package com.audreyRetournayDiet.femSante.data.recommendation
 
-import com.audreyRetournayDiet.femSante.room.dto.DailyEntryFull
-import com.audreyRetournayDiet.femSante.room.entity.DailyEntryEntity
-import com.audreyRetournayDiet.femSante.room.entity.GeneralStateEntity
-import com.audreyRetournayDiet.femSante.room.entity.PsychologicalStateEntity
-import com.audreyRetournayDiet.femSante.room.entity.SymptomStateEntity
 import com.audreyRetournayDiet.femSante.room.type.DayQuality
 import com.audreyRetournayDiet.femSante.room.type.PainZone
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
-import org.junit.Test
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 /**
  * Tests de la logique pure du moteur de recommandation.
@@ -35,13 +30,11 @@ class RecommendationEngineTest {
         zones: List<PainZone> = emptyList(),
         quality: DayQuality = DayQuality.MOYENNE,
         painByZone: Map<PainZone, Int> = emptyMap()
-    ) = DailyEntryFull(
-        dailyEntry = DailyEntryEntity(userId = "u", date = 0L),
-        generalState = GeneralStateEntity(entryId = 0L, painLevel = pain),
-        psychologicalState = PsychologicalStateEntity(entryId = 0L, dayQuality = quality),
-        symptomsState = SymptomStateEntity(entryId = 0L, localizedPains = zones, painByZone = painByZone),
-        contextState = null
-    ).toJournalSnapshot()
+    ) = JournalSnapshot(
+        generalState = GeneralSnapshot(painLevel = pain),
+        psychologicalState = PsychologicalSnapshot(dayQuality = quality),
+        symptomsState = SymptomsSnapshot(localizedPains = zones, painByZone = painByZone)
+    )
 
     @Test
     fun `sans saisie tout le contenu est retourne`() {

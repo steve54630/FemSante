@@ -1,18 +1,12 @@
 package com.audreyRetournayDiet.femSante.data.recommendation
 
-import com.audreyRetournayDiet.femSante.room.dto.DailyEntryFull
-import com.audreyRetournayDiet.femSante.room.entity.ContextStateEntity
-import com.audreyRetournayDiet.femSante.room.entity.DailyEntryEntity
-import com.audreyRetournayDiet.femSante.room.entity.GeneralStateEntity
-import com.audreyRetournayDiet.femSante.room.entity.PsychologicalStateEntity
-import com.audreyRetournayDiet.femSante.room.entity.SymptomStateEntity
 import com.audreyRetournayDiet.femSante.room.type.DayQuality
 import com.audreyRetournayDiet.femSante.room.type.DifficultyCause
 import com.audreyRetournayDiet.femSante.room.type.PainZone
 import com.audreyRetournayDiet.femSante.room.type.PhysicalActivity
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
-import org.junit.Test
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 /**
  * Tests de caractérisation du moteur de recommandation : ils figent le comportement actuel
@@ -35,25 +29,22 @@ class RecommendationEngineCharacterizationTest {
         causes: List<DifficultyCause> = emptyList(),
         emotionallyDifficult: Boolean = false,
         activity: PhysicalActivity? = null
-    ) = DailyEntryFull(
-        dailyEntry = DailyEntryEntity(userId = "u", date = 0L),
-        generalState = pain?.let { GeneralStateEntity(entryId = 0L, painLevel = it) },
+    ) = JournalSnapshot(
+        generalState = pain?.let { GeneralSnapshot(painLevel = it) },
         psychologicalState = quality?.let {
-            PsychologicalStateEntity(
-                entryId = 0L,
+            PsychologicalSnapshot(
                 dayQuality = it,
                 difficultyCauses = causes,
                 isEmotionallyDifficultDay = emotionallyDifficult
             )
         },
-        symptomsState = SymptomStateEntity(
-            entryId = 0L,
+        symptomsState = SymptomsSnapshot(
             localizedPains = zones,
             hasNausea = nausea,
             painByZone = painByZone
         ),
-        contextState = activity?.let { ContextStateEntity(entryId = 0L, physicalActivity = it) }
-    ).toJournalSnapshot()
+        contextState = activity?.let { ContextSnapshot(physicalActivity = it) }
+    )
 
     private fun content(type: ContentType, id: String) = ContentRef(type, id)
 
