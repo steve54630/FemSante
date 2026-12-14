@@ -41,7 +41,7 @@ class RecommendationEngineTest {
         psychologicalState = PsychologicalStateEntity(entryId = 0L, dayQuality = quality),
         symptomsState = SymptomStateEntity(entryId = 0L, localizedPains = zones, painByZone = painByZone),
         contextState = null
-    )
+    ).toJournalSnapshot()
 
     @Test
     fun `sans saisie tout le contenu est retourne`() {

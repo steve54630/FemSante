@@ -1,6 +1,5 @@
 package com.audreyRetournayDiet.femSante.data.recommendation
 
-import com.audreyRetournayDiet.femSante.room.dto.DailyEntryFull
 import com.audreyRetournayDiet.femSante.room.type.PainZone
 
 /** Seuil de douleur à partir duquel on bascule en mode SOS (décision diététicienne). */
@@ -38,7 +37,7 @@ data class Recommendation(val content: ContentRef, val matchingTagCount: Int)
 object RecommendationEngine {
 
     fun recommend(
-        latestEntry: DailyEntryFull?,
+        latestEntry: JournalSnapshot?,
         catalog: Map<ContentRef, Set<JournalTag>>
     ): List<Recommendation> {
         if (latestEntry == null) {
@@ -93,29 +92,4 @@ object RecommendationEngine {
         intensity >= 4 -> 2
         else -> 1
     }
-}
-
-/** Traduit l'état du jour en tags journal, pour le calcul d'intersection. */
-fun DailyEntryFull.toJournalTags(): Set<JournalTag> {
-    val tags = mutableSetOf<JournalTag>()
-
-    symptomsState?.let { symptom ->
-        // Zones douloureuses : ancienne saisie binaire ([localizedPains]) + nouvelle saisie
-        // par intensité (clés de [painByZone]). L'ensemble déduplique naturellement.
-        symptom.localizedPains.forEach { tags += JournalTag.Zone(it) }
-        symptom.painByZone.keys.forEach { tags += JournalTag.Zone(it) }
-        if (symptom.hasNausea) tags += JournalTag.Digestif
-    }
-
-    psychologicalState?.let { psy ->
-        tags += JournalTag.Quality(psy.dayQuality)
-        psy.difficultyCauses.forEach { tags += JournalTag.Cause(it) }
-        if (psy.isEmotionallyDifficultDay) tags += JournalTag.EmotionallementDifficile
-    }
-
-    contextState?.let { context ->
-        context.physicalActivity?.let { tags += JournalTag.Activity(it) }
-    }
-
-    return tags
 }

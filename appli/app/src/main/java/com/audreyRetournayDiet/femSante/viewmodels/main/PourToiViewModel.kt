@@ -11,6 +11,7 @@ import com.audreyRetournayDiet.femSante.data.recipe.RecipeOfDay
 import com.audreyRetournayDiet.femSante.data.recommendation.ContentTagRepository
 import com.audreyRetournayDiet.femSante.data.recommendation.Recommendation
 import com.audreyRetournayDiet.femSante.data.recommendation.RecommendationEngine
+import com.audreyRetournayDiet.femSante.data.recommendation.toJournalSnapshot
 import com.audreyRetournayDiet.femSante.repository.ApiResult
 import com.audreyRetournayDiet.femSante.repository.local.DailyRepository
 import com.audreyRetournayDiet.femSante.repository.local.MicronutrientContentRepository
@@ -85,7 +86,7 @@ class PourToiViewModel @Inject constructor(
                 }
             }
             val recos = entry?.let {
-                RecommendationEngine.recommend(it, contentTagRepository.tagsByContent())
+                RecommendationEngine.recommend(it.toJournalSnapshot(), contentTagRepository.tagsByContent())
             } ?: emptyList()
 
             // 4. Recette du jour, basée sur la phase du cycle (indépendante de la saisie du jour)

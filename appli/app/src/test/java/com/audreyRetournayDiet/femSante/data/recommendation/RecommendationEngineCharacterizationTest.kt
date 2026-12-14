@@ -53,7 +53,7 @@ class RecommendationEngineCharacterizationTest {
             painByZone = painByZone
         ),
         contextState = activity?.let { ContextStateEntity(entryId = 0L, physicalActivity = it) }
-    )
+    ).toJournalSnapshot()
 
     private fun content(type: ContentType, id: String) = ContentRef(type, id)
 
