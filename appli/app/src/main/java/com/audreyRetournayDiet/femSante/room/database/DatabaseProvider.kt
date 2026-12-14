@@ -10,6 +10,7 @@ import com.audreyRetournayDiet.femSante.room.migration.MIGRATION_4_5
 import com.audreyRetournayDiet.femSante.room.migration.MIGRATION_5_6
 import com.audreyRetournayDiet.femSante.room.migration.MIGRATION_6_7
 import com.audreyRetournayDiet.femSante.room.migration.MIGRATION_7_8
+import com.audreyRetournayDiet.femSante.room.migration.MIGRATION_8_9
 import com.audreyRetournayDiet.femSante.shared.DatabaseKeyProvider
 import net.zetetic.database.sqlcipher.SupportOpenHelperFactory
 import timber.log.Timber
@@ -51,7 +52,7 @@ class DatabaseProvider {
                 .setQueryCallback({ sqlQuery, bindArgs ->
                     Timber.d("Room SQL Executed -> %s | Args: %s", sqlQuery, bindArgs)
                 }, Executors.newSingleThreadExecutor())
-                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8)
+                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9)
                 .build()
         }
 

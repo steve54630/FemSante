@@ -34,7 +34,7 @@ import com.audreyRetournayDiet.femSante.room.entity.UserEntity
  * 3. **DAOs** : Expose les méthodes d'accès aux données pour les Repositories.
  */
 @Database(
-    version = 8,
+    version = 9,
     exportSchema = true, // Schémas versionnés dans app/schemas (tests de migration)
     entities = [
         UserEntity::class,

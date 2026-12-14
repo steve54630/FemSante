@@ -163,6 +163,9 @@ abstract class DailyEntryDao {
     /**
      * Méthode utilitaire pour factoriser l'assignation de l'ID parent aux enfants.
      * Utilise `.copy()` pour garder l'immuabilité des entités.
+     *
+     * L'index de chaque sous-état sur `entry_id` est unique (depuis la v9) : un sous-état neuf
+     * (id = 0) inséré en REPLACE écrase donc la ligne existante de la journée au lieu de s'ajouter.
      */
     private suspend fun saveSubStates(
         entryId: Long,
