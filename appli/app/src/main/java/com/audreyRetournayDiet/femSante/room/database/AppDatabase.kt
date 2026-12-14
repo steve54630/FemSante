@@ -35,7 +35,7 @@ import com.audreyRetournayDiet.femSante.room.entity.UserEntity
  */
 @Database(
     version = 8,
-    exportSchema = false, // Désactivé pour simplifier le développement initial
+    exportSchema = true, // Schémas versionnés dans app/schemas (tests de migration)
     entities = [
         UserEntity::class,
         GeneralStateEntity::class,
