@@ -151,7 +151,6 @@ dependencies {
     implementation "androidx.datastore:datastore-preferences:1.1.1"
 
     implementation 'com.google.android.play:app-update-ktx:2.1.0'
-    implementation 'com.github.therealbush:translator:1.0.2'
 
     // Bouton PayPal natif retiré temporairement : com.paypal.android:paypal-native-payments et
     // payment-buttons dépendaient du module PayPalNativeCheckoutClient, abandonné par PayPal.
