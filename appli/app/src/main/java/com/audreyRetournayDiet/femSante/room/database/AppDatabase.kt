@@ -10,12 +10,8 @@ import com.audreyRetournayDiet.femSante.room.converter.FlowConverter
 import com.audreyRetournayDiet.femSante.room.converter.PainZoneConverter
 import com.audreyRetournayDiet.femSante.room.converter.PainZoneLevelConverter
 import com.audreyRetournayDiet.femSante.room.converter.QualityConverter
-import com.audreyRetournayDiet.femSante.room.dao.ContextStateDao
 import com.audreyRetournayDiet.femSante.room.dao.CycleDayDao
 import com.audreyRetournayDiet.femSante.room.dao.DailyEntryDao
-import com.audreyRetournayDiet.femSante.room.dao.GeneralStateDao
-import com.audreyRetournayDiet.femSante.room.dao.PsychologicalStateDao
-import com.audreyRetournayDiet.femSante.room.dao.SymptomStateDao
 import com.audreyRetournayDiet.femSante.room.dao.UserDao
 import com.audreyRetournayDiet.femSante.room.entity.BodyMeasurementEntity
 import com.audreyRetournayDiet.femSante.room.entity.ContextStateEntity
@@ -62,10 +58,6 @@ abstract class AppDatabase : RoomDatabase() {
     // Ces fonctions permettent d'obtenir les instances nécessaires pour interagir avec chaque table.
 
     abstract fun userDao() : UserDao
-    abstract fun generalDao() : GeneralStateDao
-    abstract fun psychologicalDao() : PsychologicalStateDao
-    abstract fun symptomsDao() : SymptomStateDao
-    abstract fun contextDao(): ContextStateDao
     abstract fun dailyDao() : DailyEntryDao
     abstract fun cycleDao() : CycleDayDao
 
