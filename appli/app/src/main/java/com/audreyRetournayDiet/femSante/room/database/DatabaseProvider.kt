@@ -3,6 +3,7 @@ package com.audreyRetournayDiet.femSante.room.database
 import android.content.Context
 import androidx.room.Room
 import androidx.room.RoomDatabase
+import com.audreyRetournayDiet.femSante.BuildConfig
 import com.audreyRetournayDiet.femSante.room.migration.MIGRATION_1_2
 import com.audreyRetournayDiet.femSante.room.migration.MIGRATION_2_3
 import com.audreyRetournayDiet.femSante.room.migration.MIGRATION_3_4
@@ -48,10 +49,15 @@ class DatabaseProvider {
                 // Mode TRUNCATE : Désactive le WAL. Indispensable avec SQLCipher pour éviter
                 // que les requêtes 'suspend' directes ne lisent des pages périmées isolées en mémoire.
                 .setJournalMode(RoomDatabase.JournalMode.TRUNCATE)
-                // 🟢 OUTIL DE DIAGNOSTIC : Log les requêtes exécutées pour voir EXACTEMENT ce que la base observe
-                .setQueryCallback({ sqlQuery, bindArgs ->
-                    Timber.d("Room SQL Executed -> %s | Args: %s", sqlQuery, bindArgs)
-                }, Executors.newSingleThreadExecutor())
+                // Outil de diagnostic, uniquement en debug : les arguments des requêtes contiennent
+                // des données de santé, on n'installe donc même pas le callback en release.
+                .apply {
+                    if (BuildConfig.DEBUG) {
+                        setQueryCallback({ sqlQuery, bindArgs ->
+                            Timber.d("Room SQL Executed -> %s | Args: %s", sqlQuery, bindArgs)
+                        }, Executors.newSingleThreadExecutor())
+                    }
+                }
                 .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9)
                 .build()
         }
