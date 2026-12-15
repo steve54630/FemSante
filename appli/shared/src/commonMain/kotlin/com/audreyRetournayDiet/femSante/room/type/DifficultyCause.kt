@@ -1,7 +1,5 @@
 package com.audreyRetournayDiet.femSante.room.type
 
-import com.audreyRetournayDiet.femSante.room.converter.CausesConverters
-
 /**
  * Catalogue des causes principales impactant négativement le bien-être psychologique.
  *
@@ -10,7 +8,7 @@ import com.audreyRetournayDiet.femSante.room.converter.CausesConverters
  * L'utilisatrice peut en sélectionner plusieurs pour une même journée.
  *
  * ### Persistance :
- * Converti en une chaîne JSON ou délimitée par [CausesConverters] pour
+ * Converti en une chaîne JSON ou délimitée par [com.audreyRetournayDiet.femSante.room.converter.CausesConverters] pour
  * être stocké dans une seule colonne SQLite.
  */
 enum class DifficultyCause {

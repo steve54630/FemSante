@@ -120,6 +120,9 @@ dependencies {
     androidTestImplementation "androidx.test:rules:1.6.1"
     implementation("androidx.security:security-crypto:1.1.0-alpha06")
 
+    /* Module Kotlin Multiplatform (logique partagée) */
+    implementation project(':shared')
+
     /* Chiffrement au repos de la base Room (RGPD - données médicales locales) */
     implementation "net.zetetic:sqlcipher-android:4.6.1"
     implementation "androidx.sqlite:sqlite:2.4.0"
