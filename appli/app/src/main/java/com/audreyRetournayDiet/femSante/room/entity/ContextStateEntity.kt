@@ -23,7 +23,7 @@ import com.audreyRetournayDiet.femSante.room.type.PhysicalActivity
         childColumns = ["entry_id"],
         onDelete = ForeignKey.CASCADE
     )],
-    indices = [Index(value = ["entry_id"])]
+    indices = [Index(value = ["entry_id"], unique = true)]
 )
 data class ContextStateEntity(
     @PrimaryKey(autoGenerate = true)

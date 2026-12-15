@@ -28,7 +28,7 @@ import androidx.room.PrimaryKey
             onDelete = ForeignKey.CASCADE
         )
     ],
-    indices = [Index(value = ["entry_id"])]
+    indices = [Index(value = ["entry_id"], unique = true)]
 )
 data class GeneralStateEntity(
     @PrimaryKey(autoGenerate = true)

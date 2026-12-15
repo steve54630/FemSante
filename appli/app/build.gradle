@@ -52,6 +52,8 @@ android {
                 "src/main/res/${it.name}"
             }
         }
+        // Schémas Room exportés : les tests de migration (androidTest) les lisent comme assets.
+        androidTest.assets.srcDirs += files("$projectDir/schemas")
     }
     buildTypes {
         release {
@@ -74,6 +76,11 @@ android {
         viewBinding true
         buildConfig true
     }
+}
+
+// Export des schémas Room (versionnés dans app/schemas) pour pouvoir tester les migrations.
+ksp {
+    arg("room.schemaLocation", "$projectDir/schemas")
 }
 
 allprojects {
@@ -104,6 +111,13 @@ dependencies {
     implementation "androidx.room:room-ktx:2.6.1"
     ksp("androidx.room:room-compiler:2.6.1")
     testImplementation "androidx.room:room-testing:2.6.0"
+    /* Tests DAO sur JVM (SQLite en mémoire) */
+    testImplementation "org.robolectric:robolectric:4.14.1"
+    testImplementation "androidx.test:core-ktx:1.6.1"
+    /* Tests de migration sur appareil (SQLCipher réel) */
+    androidTestImplementation "androidx.room:room-testing:2.6.1"
+    androidTestImplementation "androidx.test:runner:1.6.2"
+    androidTestImplementation "androidx.test:rules:1.6.1"
     implementation("androidx.security:security-crypto:1.1.0-alpha06")
 
     /* Chiffrement au repos de la base Room (RGPD - données médicales locales) */
