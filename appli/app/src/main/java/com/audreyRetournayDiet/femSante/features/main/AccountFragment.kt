@@ -2,12 +2,16 @@ package com.audreyRetournayDiet.femSante.features.main
 
 import android.content.Intent
 import android.os.Bundle
+import android.text.InputType
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Button
+import android.widget.EditText
+import android.widget.FrameLayout
 import android.widget.TextView
 import android.widget.Toast
+import androidx.appcompat.app.AlertDialog
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
@@ -34,6 +38,7 @@ import timber.log.Timber
  * - Consulter les documents légaux (CGU, CGV, etc.) via [PdfActivity].
  * - Modifier le mot de passe via [ForgottenActivity].
  * - Se déconnecter proprement de l'application.
+ * - Supprimer définitivement le compte.
  */
 @AndroidEntryPoint
 class AccountFragment : Fragment() {
@@ -49,6 +54,7 @@ class AccountFragment : Fragment() {
     private lateinit var update: Button
     private lateinit var debugToggleAccess: Button
     private lateinit var logout: Button
+    private lateinit var deleteAccount: Button
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -77,14 +83,14 @@ class AccountFragment : Fragment() {
         update = view.findViewById(R.id.buttonUpdateAbonnement)
         debugToggleAccess = view.findViewById(R.id.buttonDebugToggleAccess)
         logout = view.findViewById(R.id.buttonLogout)
+        deleteAccount = view.findViewById(R.id.buttonDeleteAccount)
     }
 
     private fun setupObservers() {
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
-                viewModel.state.collect { state ->
-                    handleAccountState(state)
-                }
+                launch { viewModel.state.collect { handleAccountState(it) } }
+                launch { viewModel.deletion.collect { handleDeletionState(it) } }
             }
         }
     }
@@ -119,7 +125,44 @@ class AccountFragment : Fragment() {
         }
     }
 
+    private fun handleDeletionState(state: AccountViewModel.DeletionState) {
+        deleteAccount.isEnabled = state != AccountViewModel.DeletionState.InProgress
+        when (state) {
+            is AccountViewModel.DeletionState.Error -> {
+                Toast.makeText(requireContext(), state.message, Toast.LENGTH_LONG).show()
+                viewModel.onDeletionErrorShown()
+            }
+            AccountViewModel.DeletionState.Done ->
+                Toast.makeText(requireContext(), R.string.delete_account_done, Toast.LENGTH_LONG).show()
+            else -> Unit
+        }
+    }
+
+    private fun confirmAccountDeletion() {
+        val password = EditText(requireContext()).apply {
+            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
+            hint = getString(R.string.delete_account_password_hint)
+        }
+        val margin = (24 * resources.displayMetrics.density).toInt()
+        val container = FrameLayout(requireContext()).apply {
+            setPadding(margin, 0, margin, 0)
+            addView(password)
+        }
+
+        AlertDialog.Builder(requireContext())
+            .setTitle(R.string.delete_account_title)
+            .setMessage(R.string.delete_account_message)
+            .setView(container)
+            .setNegativeButton(R.string.delete_account_cancel, null)
+            .setPositiveButton(R.string.delete_account_confirm) { _, _ ->
+                viewModel.deleteAccount(password.text.toString())
+            }
+            .show()
+    }
+
     private fun setupStaticListeners() {
+        deleteAccount.setOnClickListener { confirmAccountDeletion() }
+
         logout.setOnClickListener {
             Timber.d("Action : Demande de déconnexion")
             viewModel.logout()

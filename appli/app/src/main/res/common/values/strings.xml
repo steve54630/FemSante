@@ -151,6 +151,21 @@
     <string name="daily_resume">Résumé du jour</string>
     <string name="logout">Se déconnecter</string>
 
+    <!-- Suppression de compte -->
+    <string name="delete_account">Supprimer mon compte</string>
+    <string name="delete_account_title">Supprimer définitivement ?</string>
+    <string name="delete_account_message">Votre compte, votre accès premium et votre suivi (journal, cycle, liste de courses) seront effacés. Cette action est irréversible.\n\nPour garder une trace de votre suivi, exportez d\'abord votre récapitulatif PDF.\n\nLes justificatifs de paiement sont conservés le temps imposé par la loi.</string>
+    <string name="delete_account_password_hint">Votre mot de passe</string>
+    <string name="delete_account_cancel">Annuler</string>
+    <string name="delete_account_confirm">Supprimer</string>
+    <string name="delete_account_done">Votre compte a été supprimé</string>
+
+    <!-- Essai gratuit indisponible à l'inscription -->
+    <string name="free_trial_already_used">Essai gratuit déjà utilisé avec cette adresse</string>
+    <string name="account_created_title">Votre compte est créé</string>
+    <string name="account_created_without_trial">L\'essai gratuit n\'a pas pu être activé : %1$s.\n\nConnectez-vous pour réessayer, vous abonner ou utiliser la version gratuite.</string>
+    <string name="account_created_login">Se connecter</string>
+
     <!-- Section "Pour toi aujourd'hui" -->
     <string name="pour_toi_banner_incitatif">Pour des recommandations plus personnalisées, renseigne ton ressenti du jour dans ton journal.</string>
     <string name="pour_toi_banner_action">Remplir mon journal</string>

@@ -40,7 +40,8 @@ class PaymentViewModel(
     private val onLoading: (Boolean) -> Unit,
     private val onError: (String) -> Unit,
     private val onPriceCalculated: (originalPrice: String, finalPrice: String) -> Unit,
-    private val onNavigationRequired: (Boolean, JSONObject?) -> Unit
+    private val onNavigationRequired: (Boolean, JSONObject?) -> Unit,
+    private val onAccountCreatedWithoutTrial: (String) -> Unit
 ) {
     private lateinit var accessToken: String
 
@@ -250,7 +251,10 @@ class PaymentViewModel(
 
             when (result) {
                 is ApiResult.Success -> onNavigationRequired(repay, result.data)
-                is ApiResult.Failure -> onError("Erreur activation essai : ${result.message}")
+                // Inscription : le compte existe déjà à ce stade, il faut le dire.
+                is ApiResult.Failure ->
+                    if (repay) onError("Erreur activation essai : ${result.message}")
+                    else onAccountCreatedWithoutTrial(result.message)
             }
         }
     }

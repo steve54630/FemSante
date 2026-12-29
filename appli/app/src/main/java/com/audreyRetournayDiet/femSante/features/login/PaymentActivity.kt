@@ -12,10 +12,12 @@ import android.widget.CheckBox
 import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.TextView
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import com.audreyRetournayDiet.femSante.R
 import com.audreyRetournayDiet.femSante.data.subscription.SubscriptionOffers
+import com.google.android.material.textfield.TextInputLayout
 import com.audreyRetournayDiet.femSante.repository.ApiResult
 import com.audreyRetournayDiet.femSante.repository.remote.PaymentManager
 import com.audreyRetournayDiet.femSante.repository.remote.UserManager
@@ -172,12 +174,32 @@ class PaymentActivity : AppCompatActivity() {
             onNavigationRequired = { isRepay, data ->
                 Timber.i("Succès transaction: Redirection utilisateur")
                 navigateToLogin(isRepay, data)
-            }
+            },
+            onAccountCreatedWithoutTrial = ::showAccountCreatedWithoutTrial
         )
+    }
+
+    /** L'inscription a réussi mais pas l'essai : annoncer le compte, puis mener à la connexion. */
+    private fun showAccountCreatedWithoutTrial(reason: String) {
+        AlertDialog.Builder(this)
+            .setTitle(R.string.account_created_title)
+            .setMessage(getString(R.string.account_created_without_trial, reason))
+            .setCancelable(false)
+            .setPositiveButton(R.string.account_created_login) { _, _ ->
+                navigateToLogin(false, null)
+            }
+            .show()
     }
 
     /** Configure le menu déroulant de sélection des offres. */
     private fun setupOfferDropdown() {
+        // Essai déjà utilisé avec cette adresse (compte supprimé puis recréé) : on ne le
+        // propose pas, pour ne pas créer un compte avant de le refuser.
+        if (parametersMap["trialAvailable"] == "false") {
+            mapPrice.remove(SubscriptionOffers.FREE_TRIAL.key)
+            findViewById<TextInputLayout>(R.id.layoutOffer).helperText =
+                getString(R.string.free_trial_already_used)
+        }
         val adapter = ArrayAdapter(this, android.R.layout.simple_dropdown_item_1line, mapPrice.values.toList())
         offerDropdown.setAdapter(adapter)
 

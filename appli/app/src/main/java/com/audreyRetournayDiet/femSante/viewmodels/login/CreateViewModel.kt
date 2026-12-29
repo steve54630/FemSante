@@ -73,6 +73,10 @@ class CreateViewModel(
             is ApiResult.Success -> {
                 Timber.i("Email validé. Redirection vers PaymentActivity.")
                 onLoading(false)
+                // Absent d'une ancienne version de l'API : l'essai reste proposé.
+                if (result.data?.optBoolean("trialAvailable", true) == false) {
+                    map["trialAvailable"] = "false"
+                }
                 // On passe la Map contenant les détails de l'offre choisie
                 onSuccess(PaymentActivity::class.java, map)
             }

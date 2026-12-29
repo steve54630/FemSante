@@ -4,6 +4,7 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import androidx.room.Transaction
 import com.audreyRetournayDiet.femSante.room.entity.UserEntity
 import kotlinx.coroutines.flow.Flow
 
@@ -36,4 +37,28 @@ interface UserDao {
      */
     @Query("SELECT * FROM user WHERE login = :userId LIMIT 1")
     fun getByLogin(userId: String): Flow<UserEntity?>
+
+    // NOCASE : le serveur ignore la casse, un même compte peut avoir plusieurs profils locaux.
+    @Query("SELECT id FROM user WHERE login = :login COLLATE NOCASE")
+    suspend fun getIdsByLogin(login: String): List<Long>
+
+    /** Les tables de sous-état suivent par suppression en cascade. */
+    @Query("DELETE FROM daily_entry WHERE user_id = :userId")
+    suspend fun deleteJournal(userId: String)
+
+    @Query("DELETE FROM cycle_day WHERE user_id = :userId")
+    suspend fun deleteCycle(userId: String)
+
+    @Query("DELETE FROM user WHERE id = :id")
+    suspend fun deleteUser(id: Long)
+
+    /** Efface tout ce que la base contient pour ce compte, sans toucher aux autres. */
+    @Transaction
+    suspend fun deleteAccountData(login: String) {
+        getIdsByLogin(login).forEach { id ->
+            deleteJournal(id.toString())
+            deleteCycle(id.toString())
+            deleteUser(id)
+        }
+    }
 }
