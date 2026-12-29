@@ -14,6 +14,7 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.isVisible
 import androidx.lifecycle.lifecycleScope
 import com.audreyRetournayDiet.femSante.R
 import com.audreyRetournayDiet.femSante.data.subscription.SubscriptionOffers
@@ -273,6 +274,14 @@ class PaymentActivity : AppCompatActivity() {
                     codeSecurity.text.toString()
                 )
                 lifecycleScope.launch { paymentViewModel.startCardPayment(card) }
+            }
+        }
+
+        findViewById<Button>(R.id.buttonSkipPayment).apply {
+            isVisible = !repay
+            setOnClickListener {
+                Timber.i("Inscription gratuite sans paiement")
+                paymentViewModel.registerWithoutPayment()
             }
         }
 

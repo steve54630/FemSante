@@ -251,5 +251,27 @@
             app:layout_constraintTop_toBottomOf="@+id/textView8"
             tools:visibility="visible" />
 
+        <!-- Suit le bas du bloc affiché (formulaire de carte ou bouton d'essai). -->
+        <androidx.constraintlayout.widget.Barrier
+            android:id="@+id/barrierPaymentChoices"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            app:barrierDirection="bottom"
+            app:constraint_referenced_ids="cardLayout,buttonFreeTrial" />
+
+        <!-- Inscription uniquement : sortir du paiement en cas d'erreur de choix. -->
+        <Button
+            android:id="@+id/buttonSkipPayment"
+            style="?attr/borderlessButtonStyle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="@string/register_without_payment"
+            android:visibility="gone"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@+id/barrierPaymentChoices"
+            tools:visibility="visible" />
+
     </androidx.constraintlayout.widget.ConstraintLayout>
 </ScrollView>

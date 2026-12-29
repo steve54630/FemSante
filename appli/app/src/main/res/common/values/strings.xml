@@ -165,6 +165,7 @@
     <string name="account_created_title">Votre compte est créé</string>
     <string name="account_created_without_trial">L\'essai gratuit n\'a pas pu être activé : %1$s.\n\nConnectez-vous pour réessayer, vous abonner ou utiliser la version gratuite.</string>
     <string name="account_created_login">Se connecter</string>
+    <string name="register_without_payment">Créer mon compte gratuit, sans paiement</string>
 
     <!-- Section "Pour toi aujourd'hui" -->
     <string name="pour_toi_banner_incitatif">Pour des recommandations plus personnalisées, renseigne ton ressenti du jour dans ton journal.</string>

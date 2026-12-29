@@ -259,6 +259,28 @@ class PaymentViewModel(
         }
     }
 
+    /** Inscription gratuite depuis l'écran de paiement : aucun "days", donc aucun paiement. */
+    fun registerWithoutPayment() {
+        if (repay) return
+        context.lifecycleScope.launch {
+            onLoading(true)
+            val params = JSONObject().apply {
+                put("email", parametersMap["email"])
+                put("password", parametersMap["password"])
+                put("answer", parametersMap["answer"])
+                put("name", parametersMap["name"])
+                put("id", parametersMap["id"])
+            }
+            val result = userManager.createUser(params)
+            onLoading(false)
+
+            when (result) {
+                is ApiResult.Success -> onNavigationRequired(false, result.data)
+                is ApiResult.Failure -> onError("Erreur inscription : ${result.message}")
+            }
+        }
+    }
+
     private fun handleError(error: PayPalSDKError) {
         onLoading(false)
         Timber.e("Erreur SDK PayPal : ${error.errorDescription}")
