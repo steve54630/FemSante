@@ -173,7 +173,7 @@ class AccountFragment : Fragment() {
             cgu to "Conditions générales d'utilisation.pdf",
             cgv to "Conditions générales de vente.pdf",
             legal to "Mentions légales.pdf",
-            confidentiality to "Politique de confidentialité.pdf"
+            confidentiality to "Politiques de confidentialité.pdf"
         )
 
         pdfMap.forEach { (button, fileName) ->
