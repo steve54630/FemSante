@@ -29,6 +29,7 @@
       "product": "Products/FemSante.app",
       "product-type": "application",
       "build-phases": [
+        { "kind": "script", "name": "Compiler le framework Shared (Gradle)", "shell": "/bin/sh", "script": "# Compile le framework Kotlin \"Shared\" (module :shared) et le place pour Xcode.\n# Equivalent iOS de la dependance Gradle project(':shared') cote Android.\nif [ \"YES\" = \"$OVERRIDE_KOTLIN_BUILD_IDE_SUPPORTED\" ]; then\n  echo \"Kotlin build ignoree (indexation Xcode)\"\n  exit 0\nfi\nexport JAVA_HOME=\"$(/usr/libexec/java_home -v 21)\"\ncd \"$SRCROOT/../../appli\" || exit 1\n./gradlew :shared:embedAndSignAppleFrameworkForXcode\n" },
         "compile-sources",
         "frameworks",
         "resources",
@@ -40,6 +41,11 @@
         "CODE_SIGN_STYLE": "Automatic",
         "CURRENT_PROJECT_VERSION": "1",
         "ENABLE_PREVIEWS": "YES",
+        "ENABLE_USER_SCRIPT_SANDBOXING": "NO",
+        "FRAMEWORK_SEARCH_PATHS": [
+          "$(inherited)",
+          "$(SRCROOT)/../../appli/shared/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)",
+        ],
         "GENERATE_INFOPLIST_FILE": "YES",
         "INFOPLIST_KEY_CFBundleDisplayName": "FemSanté",
         "INFOPLIST_KEY_LSApplicationCategoryType": "public.app-category.medical",
