@@ -49,6 +49,19 @@
         "compile-sources",
         "frameworks",
         "resources",
+        {
+          "kind": "script",
+          "name": "Copier les catalogues JSON",
+          "shell": "/bin/sh",
+          "script": [
+            "# Copie les catalogues JSON d'Android dans l'appli (meme source, pas de doublon dans le depot).",
+            "ASSETS=\"$SRCROOT/../../appli/app/src/main/assets\"",
+            "DEST=\"$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH\"",
+            "mkdir -p \"$DEST\"",
+            "cp \"$ASSETS/content_tags.json\" \"$DEST/content_tags.json\"",
+            "",
+          ],
+        },
       ],
       "build-settings": {
         "ASSETCATALOG_COMPILER_APPICON_NAME": "AppIcon",
