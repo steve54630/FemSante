@@ -22,10 +22,19 @@ The UI language is **French**. The visual identity is a warm "soleil / joie" (su
 - **Kotlin**, **Android Views + XML layouts** (`findViewById`). **Not Jetpack Compose** — do not
   introduce Compose without an explicit, scoped migration decision.
 - **MVVM**: Activity/Fragment → `@HiltViewModel` → Repository → Room / DataStore / remote API.
-- **Hilt** 2.52 (DI), **Room** 2.6 + **SQLCipher** (encrypted local DB), Coroutines / Flow /
+- **Hilt** 2.57 (DI), **Room** 2.7 + **SQLCipher** (encrypted local DB), Coroutines / Flow /
   StateFlow, **Material 3**, **media3 ExoPlayer** 1.2 (HLS streaming), Volley (legacy network),
   Gson, DataStore Preferences, EncryptedSharedPreferences.
-- Build: **Gradle** (Groovy DSL), KSP. `compileSdk 36`, `minSdk 26`, `targetSdk 35`.
+- Build: **Gradle** 8.13 (Groovy DSL), AGP 8.13.2, **Kotlin** 2.4.20, KSP. `compileSdk 36`,
+  `minSdk 26`, `targetSdk 36`.
+- **Kotlin Multiplatform**: the `:shared` module holds logic meant to be shared with a future iOS
+  app (SwiftUI UI, Android UI unchanged). Targets `android` + `jvm` for now; iOS targets are to be
+  added from a Mac.
+- **Temporary build overrides** (remove when moving to AGP 9): R8 9.1.31 (root `build.gradle`,
+  Kotlin 2.4 needs R8 9.1.29+) and `kotlin-metadata-jvm` 2.4.20 forced in `app/build.gradle` (Hilt
+  2.57 cannot read Kotlin 2.4 metadata). Release lint warns about newer Kotlin metadata (non
+  blocking). Because of the R8 override, **always try a signed release build** after a toolchain or
+  dependency change.
 - Code package (`namespace`): `com.audreyRetournayDiet.femSante`
   (note the `applicationId` differs: `com.audreyretournaydiet.femsanteapp`).
 
@@ -34,7 +43,8 @@ The UI language is **French**. The visual identity is a warm "soleil / joie" (su
 ```
 FemSante/                     ← repo root (git; branch: develop, main: master)
 ├── appli/                    ← the Android project
-│   ├── app/                  ← the app module (:app)
+│   ├── app/                  ← the app module (:app); Room schemas in app/schemas/
+│   ├── shared/               ← Kotlin Multiplatform module (:shared): recommendation engine
 │   ├── local.properties      ← SECRETS, not committed (see local.properties.example)
 │   └── build.gradle, settings.gradle, gradlew…
 ├── api/                      ← legacy PHP endpoints (historical)
@@ -63,8 +73,8 @@ viewers), `di/`.
 
 ## Conventions & hard constraints
 
-- **Hilt: constructor injection ONLY.** Field injection (`@Inject lateinit var`) **crashes** the
-  build (Kotlin metadata vs Dagger 2.52). Inject via `@HiltViewModel` constructors and access from
+- **Hilt: constructor injection ONLY.** (Field injection, `@Inject lateinit var`, used to crash the
+  build with Dagger 2.52; it has not been retried since, so keep the convention.) Inject via `@HiltViewModel` constructors and access from
   the UI with `by viewModels()`.
 - **Bottom-nav hosts use add/hide/show**, never `replace()` on reused fragment instances — the
   latter silently breaks state retention and Flow reactivity (fixed in `HomeActivity`,
@@ -78,6 +88,9 @@ viewers), `di/`.
   — it never reaches into a hard-coded table. Goal: the app skeleton runs without data (empty
   catalogue = graceful fallback), and the source can move to the API by swapping only the repository.
   When adding catalogue content, extend the JSON — do not reintroduce Kotlin `object` tables.
+- **Room schema changes**: bump the database version, write a migration, commit the exported
+  schema in `app/schemas/`, and cover it with an `androidTest` migration test. Each sub-state table
+  has a unique `entry_id`.
 - **Privacy / RGPD — local-first.** Journal, cycle and medical data stay **strictly on-device**
   (Room + SQLCipher). Never send personal health data to a server. Only streaming media and
   auth/subscription go through the API.
@@ -107,12 +120,16 @@ viewers), `di/`.
    - `sdk.dir` (Android SDK path)
    - `API_URL`, `PAYPAL_CLIENT_ID`, `RETURN_URL_CARD`, `RETURN_URL_PAYPAL` (exposed via `BuildConfig`)
    - `JFROG_USER` / `JFROG_PASSWORD` (private Cardinal/PayPal SDK Maven repo; can also be env vars)
-2. Build/run from Android Studio, or `./gradlew :app:assembleDebug` in `appli/`.
+2. Build/run from Android Studio, or `./gradlew :app:assembleDebug` in `appli/` (command-line
+   builds were validated with JDK 21).
 3. **Tests**: pure-logic objects (`RecipeFilter`, `*JsonParser`, `DailyRecipeSelector`,
    `ShoppingListBuilder`, `MediaFilter`, `MicronutrientFilter`, `RecommendationEngine`…) are
    unit-tested on the JVM. Tests load **dedicated mini-fixtures** from `src/test/resources/`
    (`*_sample.json`, via `javaClass.getResourceAsStream("/…")`) — **never** the production
    `assets/*.json`, so the skeleton stays testable when the data eventually moves to the API.
+   Engine tests live in `:shared` (`commonTest`, run with `:shared:jvmTest`); DAO tests use
+   Robolectric; migration tests are in `app/src/androidTest`
+   (`:app:connectedDebugAndroidTest` may **uninstall the app and its data** from the device).
    **The developer (Steve) runs the tests himself — do not run `gradle test` on their behalf.**
 
 ## Recommendations if you relocate / clone the project elsewhere
@@ -139,4 +156,4 @@ Environment notes:
 - Primary dev is on **Windows**. Git normalises to **LF in the repo, CRLF in the working copy**.
   Beware **case-only renames**: with `core.ignorecase`, a `git reset` can flatten a case rename back
   to the old casing — rename directories via a temporary name (`git mv a a_tmp && git mv a_tmp A`).
-- Requires Android SDK 36 and a JDK compatible with AGP/Kotlin 2.1.
+- Requires Android SDK 36 and a JDK compatible with AGP/Kotlin (17 or 21).

@@ -69,13 +69,22 @@ android {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
     }
-    kotlinOptions {
-        jvmTarget = '17'
-    }
     buildFeatures {
         viewBinding true
         buildConfig true
     }
+}
+
+kotlin {
+    compilerOptions {
+        jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
+    }
+}
+
+// Hilt 2.57 ne sait pas lire les métadonnées de Kotlin 2.4 : on impose un lecteur à jour.
+// A retirer quand Hilt le fournira lui-même (suivre la version de Kotlin).
+configurations.configureEach {
+    resolutionStrategy.force 'org.jetbrains.kotlin:kotlin-metadata-jvm:2.4.20'
 }
 
 // Export des schémas Room (versionnés dans app/schemas) pour pouvoir tester les migrations.
@@ -106,16 +115,16 @@ dependencies {
 
     /* Implémentation Room */
 
-    implementation "androidx.room:room-runtime:2.6.1"
+    implementation "androidx.room:room-runtime:2.7.2"
     implementation("com.jakewharton.timber:timber:5.0.1")
-    implementation "androidx.room:room-ktx:2.6.1"
-    ksp("androidx.room:room-compiler:2.6.1")
-    testImplementation "androidx.room:room-testing:2.6.0"
+    implementation "androidx.room:room-ktx:2.7.2"
+    ksp("androidx.room:room-compiler:2.7.2")
+    testImplementation "androidx.room:room-testing:2.7.2"
     /* Tests DAO sur JVM (SQLite en mémoire) */
     testImplementation "org.robolectric:robolectric:4.14.1"
     testImplementation "androidx.test:core-ktx:1.6.1"
     /* Tests de migration sur appareil (SQLCipher réel) */
-    androidTestImplementation "androidx.room:room-testing:2.6.1"
+    androidTestImplementation "androidx.room:room-testing:2.7.2"
     androidTestImplementation "androidx.test:runner:1.6.2"
     androidTestImplementation "androidx.test:rules:1.6.1"
     implementation("androidx.security:security-crypto:1.1.0-alpha06")
@@ -125,11 +134,11 @@ dependencies {
 
     /* Chiffrement au repos de la base Room (RGPD - données médicales locales) */
     implementation "net.zetetic:sqlcipher-android:4.6.1"
-    implementation "androidx.sqlite:sqlite:2.4.0"
+    implementation "androidx.sqlite:sqlite:2.5.2"
 
     /* Injection de dépendances (Hilt) */
-    implementation "com.google.dagger:hilt-android:2.52"
-    ksp "com.google.dagger:hilt-compiler:2.52"
+    implementation "com.google.dagger:hilt-android:2.57.2"
+    ksp "com.google.dagger:hilt-compiler:2.57.2"
 
     implementation "androidx.fragment:fragment-ktx:1.8.5"
     implementation 'androidx.core:core-ktx:1.15.0'
@@ -146,9 +155,6 @@ dependencies {
 
     /*Implémentation Calendrier*/
     implementation 'com.kizitonwose.calendar:view:2.9.0'
-
-    // Nécessaire pour la gestion des dates LocalDate/YearMonth
-    implementation("org.jetbrains.kotlinx:kotlinx-datetime:0.6.1")
 
     implementation 'com.google.code.gson:gson:2.10.1'
     implementation "androidx.datastore:datastore-preferences:1.1.1"
@@ -167,7 +173,6 @@ dependencies {
     testImplementation 'junit:junit:4.13.2'
     androidTestImplementation 'androidx.test.ext:junit:1.1.5'
     androidTestImplementation 'androidx.test.espresso:espresso-core:3.5.1'
-    implementation "org.jetbrains.kotlin:kotlin-test:2.1.0"
 
     /* Tests : coroutines + mocking */
     testImplementation "org.jetbrains.kotlinx:kotlinx-coroutines-test:1.8.1"
