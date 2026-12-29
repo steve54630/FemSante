@@ -69,12 +69,15 @@ android {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
     }
-    kotlinOptions {
-        jvmTarget = '17'
-    }
     buildFeatures {
         viewBinding true
         buildConfig true
+    }
+}
+
+kotlin {
+    compilerOptions {
+        jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
     }
 }
 
@@ -147,9 +150,6 @@ dependencies {
     /*Implémentation Calendrier*/
     implementation 'com.kizitonwose.calendar:view:2.9.0'
 
-    // Nécessaire pour la gestion des dates LocalDate/YearMonth
-    implementation("org.jetbrains.kotlinx:kotlinx-datetime:0.6.1")
-
     implementation 'com.google.code.gson:gson:2.10.1'
     implementation "androidx.datastore:datastore-preferences:1.1.1"
 
@@ -167,7 +167,6 @@ dependencies {
     testImplementation 'junit:junit:4.13.2'
     androidTestImplementation 'androidx.test.ext:junit:1.1.5'
     androidTestImplementation 'androidx.test.espresso:espresso-core:3.5.1'
-    implementation "org.jetbrains.kotlin:kotlin-test:2.1.0"
 
     /* Tests : coroutines + mocking */
     testImplementation "org.jetbrains.kotlinx:kotlinx-coroutines-test:1.8.1"
