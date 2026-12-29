@@ -81,6 +81,12 @@ kotlin {
     }
 }
 
+// Hilt 2.57 ne sait pas lire les métadonnées de Kotlin 2.4 : on impose un lecteur à jour.
+// A retirer quand Hilt le fournira lui-même (suivre la version de Kotlin).
+configurations.configureEach {
+    resolutionStrategy.force 'org.jetbrains.kotlin:kotlin-metadata-jvm:2.4.20'
+}
+
 // Export des schémas Room (versionnés dans app/schemas) pour pouvoir tester les migrations.
 ksp {
     arg("room.schemaLocation", "$projectDir/schemas")
