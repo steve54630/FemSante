@@ -9,11 +9,23 @@ kotlin {
             jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
         }
     }
-    // Cible JVM : aide de validation temporaire (tests sous Windows). Les cibles iOS
-    // seront ajoutées depuis le Mac.
+    // Cible JVM : aide de validation temporaire (tests sous Windows).
     jvm {
         compilerOptions {
             jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
+        }
+    }
+
+    // Cibles iOS : appareil (arm64) et simulateur (Mac Apple Silicon). Le framework statique
+    // "Shared" sera consommé par le projet SwiftUI.
+    iosArm64()
+    iosSimulatorArm64()
+    targets.withType(org.jetbrains.kotlin.gradle.plugin.mpp.KotlinNativeTarget).configureEach {
+        if (it.name.startsWith('ios')) {
+            it.binaries.framework {
+                baseName = 'Shared'
+                isStatic = true
+            }
         }
     }
 
