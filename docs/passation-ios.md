@@ -1,0 +1,137 @@
+# Passation : version iOS de FemSanté
+
+État au 29 décembre 2026. À lire au début de la première session sur le Mac, après `CLAUDE.md`.
+Ce document ne contient aucun secret. Il vieillit : en cas de doute, le code et `git log` font foi.
+
+## 1. Objectif
+
+Une version iOS de FemSanté, avec :
+
+- une **interface native SwiftUI** ;
+- la **logique partagée** avec Android via Kotlin Multiplatform (module `appli/shared`) ;
+- l'interface Android (Views + XML) **inchangée**.
+
+Contraintes non négociables : les données de santé restent **sur l'appareil et chiffrées**, pas
+d'IA, pas de tracking tiers. Il y a des **délais de production** (date à préciser).
+
+## 2. Méthode de travail voulue par Steve
+
+- Claude **écrit** le code, **explique** ce qu'il fait (avec l'équivalent Android/Kotlin) et fait
+  **vérifier** Steve : quoi relire en priorité, quoi tester, quel résultat attendre.
+- Steve doit pouvoir maintenir l'appli sans assistant, sans pour autant ralentir le travail.
+- Présenter un plan et attendre sa validation avant une fonctionnalité qui touche plusieurs
+  fichiers.
+- Steve lance lui-même les tests. Demander avant de pousser, fusionner ou supprimer une branche.
+- Commits en français, conventionnels, **sans** ligne `Co-Authored-By`.
+- Ne pas « corriger » la casse des identifiants officiels (`com.audreyRetournayDiet.femSante`).
+
+## 3. Décisions déjà prises
+
+| N° | Décision |
+|---|---|
+| D1 | Le moteur de recommandation reçoit un instantané de la saisie (`JournalSnapshot`), sans Room ; la conversion depuis Room reste côté Android. `isEmotionallyDifficultDay` conservé, `false` par défaut. |
+| D2 | Persistance (Room KMP ou SQLDelight) : **à choisir après un essai SQLCipher sur iOS**. Aucun choix avant. |
+| D3 | Pas de framework d'injection dans `:shared` (constructeurs) ; Hilt reste côté Android. Réseau : Ktor et kotlinx.serialization pressentis, à confirmer. |
+| D4 | Les packages Kotlin sont conservés. |
+| D5 | L'instantané comporte 4 sous-structures nullables, avec les noms de champs de Room, limitées à ce que le moteur lit. |
+| D6 | Tests de caractérisation avant tout portage, mêmes assertions après. |
+| D7 | Gradle en Groovy pour `:shared`. |
+| D8 | Cibles `android` et `jvm` pour l'instant ; les cibles iOS s'ajoutent depuis le Mac. |
+| D9 | Une branche dédiée par étape ; les essais jetables ne sont pas fusionnés. |
+| D10 | Si aucune combinaison de versions ne compile : s'arrêter et rapporter l'erreur exacte et les versions. |
+
+## 4. Où on en est
+
+**Fait**
+
+- Module `:shared` : `RecommendationEngine`, `JournalSnapshot`, `JournalTag`, `ContentRef`, et les
+  enums `PainZone`, `DayQuality`, `DifficultyCause`, `PhysicalActivity`.
+- Kotlin 2.4.20 (voir les surcharges temporaires dans `CLAUDE.md`).
+- Compte développeur Apple en place.
+- Suppression de compte (exigée par Apple et Google) : l'API est en production. Il reste l'écran iOS.
+
+**Jamais fait** : aucune compilation pour iOS.
+
+## 5. Machine et matériel
+
+- Mac avec **Xcode 26.7**. Claude Code y sera installé : le travail ne fait pas d'aller-retour
+  avec le PC Windows.
+- Pas d'iPhone : simulateurs, éventuellement un iPad, puis TestFlight.
+
+## 6. Premier jour
+
+1. Installer Android Studio, le SDK Android 36, un JDK 17 ou 21, et vérifier que Xcode s'ouvre et
+   qu'un simulateur démarre.
+2. Cloner :
+   ```bash
+   git clone git@github.com:steve54630/FemSante.git
+   cd FemSante && git checkout develop
+   ```
+3. Créer `appli/local.properties` à partir de `appli/local.properties.example`. Le transférer (ou
+   recopier les valeurs) par un moyen sûr, jamais par git. `sdk.dir` vaut en général
+   `/Users/<nom>/Library/Android/sdk`.
+4. Vérifier que l'existant marche avant de toucher à quoi que ce soit (Steve lance les tests) :
+   ```bash
+   cd appli
+   chmod +x gradlew   # le droit d'exécution n'est pas enregistré dans git
+   ./gradlew :app:assembleDebug
+   ./gradlew :shared:jvmTest
+   ```
+5. Le `KeyStore` de signature n'est nécessaire que pour publier Android depuis le Mac.
+
+## 7. Ordre des travaux
+
+1. **Cibles iOS dans `:shared`** (`iosArm64`, `iosSimulatorArm64`) et compilation. Kotlin 2.4.20
+   n'est testé officiellement que jusqu'à Xcode 26.4 : en cas d'échec, essayer Kotlin 2.5.0, qui
+   demande Gradle 8.14 au minimum. Vérifier le
+   [guide de compatibilité](https://kotlinlang.org/docs/multiplatform/multiplatform-compatibility-guide.html)
+   avant de changer une version, puis revalider Android avec une **release signée**.
+2. **Essai SQLCipher et Keychain** sur simulateur puis iPad. Il décide de D2.
+3. **Projet SwiftUI**, avec un premier écran branché sur le moteur.
+4. **Socle** : navigation, thème, base chiffrée, API.
+5. **Écrans**. Après le socle et trois écrans de difficulté différente, recalculer l'estimation.
+
+Première version réduite possible si les délais l'imposent : journal, cycle, calendrier.
+
+## 8. Points à ne pas oublier côté iOS
+
+- **Sauvegarde iCloud** : exclure la base et les fichiers de santé (Android a `allowBackup=false`).
+- **Clé de la base** : dans le Keychain, sans synchronisation iCloud.
+- **Contenus** : les catalogues sont des JSON dans `appli/app/src/main/assets`. Décider comment iOS
+  les embarque sans les dupliquer.
+- **Accès premium** : clé API `acces`. `lifetimeAccess` sert seulement à l'affichage.
+- **Suppression de compte** : `POST /user/delete-account` (e-mail et mot de passe). N'effacer les
+  données locales qu'après la confirmation du serveur.
+- **Essai gratuit** : `POST /user/check-email` renvoie `trialAvailable` ; ne pas proposer l'essai
+  quand il vaut `false`.
+- **Appels API** : envoyer `Accept: application/json`, et ne pas renvoyer automatiquement une
+  requête qui n'est pas rejouable.
+- **Paiement** : PayPal ne pourra pas vendre les contenus numériques sur iOS. Les achats intégrés
+  Apple sont reportés jusqu'à une appli iOS stable ; **vérifier les règles de l'App Store avant la
+  soumission**, car elles conditionnent ce que la première version peut montrer.
+- **Publication** : déclarations de confidentialité App Store, TestFlight pour Audrey.
+
+## 9. Questions ouvertes
+
+- Date de production, et ce qu'elle vise (Android, iOS, les deux).
+- Projet iOS dans ce dépôt, dossier `ios/` (recommandé), ou dépôt séparé.
+- Tag émotionnel `isEmotionallyDifficultDay`, à voir avec Audrey avant l'écran de saisie : ajouter
+  le champ à la saisie (recommandé), sinon le déduire, ou le retirer.
+- Reportés car risqués : déplacer `pain_zone`, changer le type de `user_id`, gérer les fuseaux dans
+  les dates. Ne pas fusionner les tables liées à une journée.
+
+## 10. Estimation
+
+Environ **8 à 12 semaines à 7 h par jour** (280 à 420 heures avec le Mac), en tandem. C'est un
+jugement, pas une mesure : aucun écran iOS n'existe encore. Achats intégrés et publication non
+comptés. L'appli Android compte environ 39 classes d'écran (activités et fragments).
+
+## 11. Reste à finir côté Android (version 1.6)
+
+- [x] Bouton « Créer mon compte gratuit, sans paiement » essayé et commité.
+- [ ] Fusionner `feature/suppression-compte` dans `develop`, puis pousser.
+- [ ] Page web de suppression de compte, lien dans Play Console, sécurité des données.
+- [ ] Mettre à jour la politique de confidentialité (suppression, paiements conservés, empreinte
+      d'e-mail pour l'essai).
+- [ ] Déclaration « Identifiant publicitaire » dans Play Console (non confirmée).
+- [ ] Déplacer le tag `v1.6` sur la version finale, générer et envoyer le bundle signé.

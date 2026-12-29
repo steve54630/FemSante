@@ -1,6 +1,7 @@
 package com.audreyRetournayDiet.femSante.repository.remote
 
 import android.content.Context
+import com.android.volley.DefaultRetryPolicy
 import com.android.volley.Request
 import com.android.volley.RequestQueue
 import com.android.volley.toolbox.JsonObjectRequest
@@ -30,9 +31,10 @@ class UserManager @Inject constructor(
     ): ApiResult<JSONObject> = suspendCancellableCoroutine { cont ->
 
         val url = "${API_URL}$endpoint"
-        Timber.d("Appel réseau : $endpoint | Params: $parameters")
+        // Les paramètres contiennent le mot de passe : ne jamais les journaliser.
+        Timber.d("Appel réseau : $endpoint")
 
-        val request = JsonObjectRequest(
+        val request = object : JsonObjectRequest(
             Request.Method.POST,
             url,
             parameters,
@@ -61,28 +63,26 @@ class UserManager @Inject constructor(
                 }
             },
             { error ->
-                // Volley route tout code HTTP non-2xx ici sans exposer le corps de la réponse
-                // par défaut — nos endpoints renvoient pourtant un JSON exploitable même en
-                // erreur (`{"error": "..."}`). On le relit pour ne pas perdre ce message métier
-                // derrière un générique "Erreur de connexion au serveur".
-                val body = error.networkResponse?.data
-                val serverError = body?.let {
-                    try {
-                        JSONObject(String(it, Charsets.UTF_8)).optString("error", null)
-                    } catch (e: Exception) {
-                        null
-                    }
-                }
+                // Volley route tout code HTTP non-2xx ici : on relit le corps pour ne pas
+                // perdre le message métier derrière un générique "Erreur de connexion".
+                val serverError = serverErrorMessage(
+                    error.networkResponse?.statusCode,
+                    error.networkResponse?.data?.toString(Charsets.UTF_8)
+                )
                 val errorMessage = serverError ?: error.localizedMessage ?: "Problème réseau ou Timeout"
                 Timber.e("Erreur connexion sur $endpoint : $errorMessage")
                 cont.resume(ApiResult.Failure(serverError ?: "Erreur de connexion au serveur"))
             }
-        )
-
-        cont.invokeOnCancellation {
-            Timber.d("Requête $endpoint annulée par la Coroutine")
-            request.cancel()
+        ) {
+            // Sans cet en-tête, Laravel répond à un refus de validation par une redirection
+            // HTML au lieu d'un JSON exploitable.
+            override fun getHeaders(): MutableMap<String, String> =
+                mutableMapOf("Accept" to "application/json")
         }
+
+        // Pas de renvoi automatique : ces requêtes ne sont pas rejouables (une seconde
+        // inscription ou suppression échouerait alors que la première a réussi).
+        request.retryPolicy = DefaultRetryPolicy(TIMEOUT_MS, 0, DefaultRetryPolicy.DEFAULT_BACKOFF_MULT)
 
         queue.add(request)
     }
@@ -104,4 +104,16 @@ class UserManager @Inject constructor(
 
     suspend fun activateFreeTrial(parameters: JSONObject): ApiResult<JSONObject> =
         postRequest("/user/free-trial", parameters, "Essai gratuit activé")
+
+    /** Supprime définitivement le compte côté serveur. */
+    suspend fun deleteAccount(email: String, password: String): ApiResult<JSONObject> =
+        postRequest(
+            "/user/delete-account",
+            JSONObject().put("email", email).put("password", password),
+            "Compte supprimé"
+        )
+
+    private companion object {
+        const val TIMEOUT_MS = 15_000
+    }
 }
