@@ -6,12 +6,15 @@ import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Transaction
 import com.audreyRetournayDiet.femSante.room.dto.DailyEntryFull
+import com.audreyRetournayDiet.femSante.room.dto.MeasurementHistoryRow
+import com.audreyRetournayDiet.femSante.room.entity.BodyMeasurementEntity
 import com.audreyRetournayDiet.femSante.room.entity.ContextStateEntity
 import com.audreyRetournayDiet.femSante.room.entity.DailyEntryEntity
 import com.audreyRetournayDiet.femSante.room.entity.DatePainStatus
 import com.audreyRetournayDiet.femSante.room.entity.GeneralStateEntity
 import com.audreyRetournayDiet.femSante.room.entity.PsychologicalStateEntity
 import com.audreyRetournayDiet.femSante.room.entity.SymptomStateEntity
+import kotlinx.coroutines.flow.Flow
 
 /**
  * DAO Maître pour la gestion des entrées quotidiennes du journal de bord.
@@ -22,8 +25,6 @@ import com.audreyRetournayDiet.femSante.room.entity.SymptomStateEntity
  */
 @Dao
 abstract class DailyEntryDao {
-
-    // --- LECTURE ---
 
     /**
      * Récupère l'intégralité des données d'une journée via son ID.
@@ -40,6 +41,43 @@ abstract class DailyEntryDao {
     @Query("SELECT * FROM daily_entry WHERE user_id = :userId AND date = :timestamp LIMIT 1")
     abstract suspend fun getFullEntryByDate(userId: String, timestamp: Long): DailyEntryFull?
 
+    /** Entrées complètes sur une plage (bornes incluses), pour le récap médical. */
+    @Transaction
+    @Query("SELECT * FROM daily_entry WHERE user_id = :userId AND date BETWEEN :start AND :end ORDER BY date ASC")
+    abstract suspend fun getFullEntriesBetween(userId: String, start: Long, end: Long): List<DailyEntryFull>
+
+    /** Historique des mesures (date + valeurs du jour), chronologique, pour les courbes. */
+    @Query(
+        """
+        SELECT de.date AS date,
+               bm.weight AS weight, bm.waist AS waist, bm.hips AS hips,
+               bm.thighs AS thighs, bm.chest AS chest, bm.arms AS arms
+        FROM body_measurement bm
+        JOIN daily_entry de ON de.id = bm.entry_id
+        WHERE de.user_id = :userId
+        ORDER BY de.date ASC
+        """
+    )
+    abstract suspend fun getMeasurementHistory(userId: String): List<MeasurementHistoryRow>
+
+    /**
+     * Version réactive de [getFullEntryByDate] : ré-émet automatiquement à chaque
+     * modification des tables concernées (journal + sous-états). Utilisée pour l'affichage
+     * (écran détail, "Pour toi aujourd'hui") afin d'éviter tout rafraîchissement manuel.
+     */
+    @Transaction
+    @Query("SELECT * FROM daily_entry WHERE user_id = :userId AND date = :timestamp LIMIT 1")
+    abstract fun observeFullEntryByDate(userId: String, timestamp: Long): Flow<DailyEntryFull?>
+
+    /** Version réactive de [getCalendarStatus] (couleurs de la grille). */
+    @Query("""
+        SELECT de.date as date, gs.pain_level as painLevel
+        FROM daily_entry de
+        JOIN general_state gs ON de.id = gs.entry_id
+        WHERE de.user_id = :userId
+    """)
+    abstract fun observeCalendarStatus(userId: String): Flow<List<DatePainStatus>>
+
     /**
      * Récupère la dernière entrée saisie pour une utilisatrice, à une date donnée ou
      * antérieure. Utilisé pour piloter les recommandations de contenu sans imposer de
@@ -55,10 +93,7 @@ abstract class DailyEntryDao {
     """)
     abstract suspend fun getLatestEntry(userId: String, upToTimestamp: Long): DailyEntryFull?
 
-    /**
-     * Extrait les informations minimales pour l'affichage visuel du calendrier.
-     * Effectue une jointure SQL pour corréler la date et le niveau de douleur.
-     */
+    // Extrait date + niveau de douleur pour la coloration du calendrier.
     @Query("""
         SELECT de.date as date, gs.pain_level as painLevel
         FROM daily_entry de
@@ -67,7 +102,6 @@ abstract class DailyEntryDao {
     """)
     abstract suspend fun getCalendarStatus(userId: String): List<DatePainStatus>
 
-    // --- INSERTIONS DE BASE ---
     // On utilise REPLACE pour écraser automatiquement les données si un ID identique existe.
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
@@ -85,7 +119,8 @@ abstract class DailyEntryDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     abstract suspend fun insertContext(context: ContextStateEntity)
 
-    // --- LOGIQUE MÉTIER (TRANSACTIONS) ---
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    abstract suspend fun insertMeasurement(measurement: BodyMeasurementEntity)
 
     /**
      * Insère une journée complète de manière atomique.
@@ -98,13 +133,12 @@ abstract class DailyEntryDao {
         general: GeneralStateEntity,
         psy: PsychologicalStateEntity,
         symptom: SymptomStateEntity,
-        context: ContextStateEntity
+        context: ContextStateEntity,
+        measurement: BodyMeasurementEntity
     ) {
-        // 1. On crée le parent (DailyEntryEntity) et on récupère son ID auto-généré
         val newId = insertDailyEntry(DailyEntryEntity(userId = userId, date = date))
 
-        // 2. On injecte cet ID dans tous les sous-états avant de les sauvegarder
-        saveSubStates(newId, general, psy, symptom, context)
+        saveSubStates(newId, general, psy, symptom, context, measurement)
     }
 
     /**
@@ -118,31 +152,35 @@ abstract class DailyEntryDao {
         general: GeneralStateEntity,
         psy: PsychologicalStateEntity,
         symptom: SymptomStateEntity,
-        context: ContextStateEntity
+        context: ContextStateEntity,
+        measurement: BodyMeasurementEntity
     ) {
         getFullEntry(userId, id)?.let { existing ->
-            saveSubStates(existing.dailyEntry.id, general, psy, symptom, context)
+            saveSubStates(existing.dailyEntry.id, general, psy, symptom, context, measurement)
         }
     }
 
     /**
      * Méthode utilitaire pour factoriser l'assignation de l'ID parent aux enfants.
      * Utilise `.copy()` pour garder l'immuabilité des entités.
+     *
+     * L'index de chaque sous-état sur `entry_id` est unique (depuis la v9) : un sous-état neuf
+     * (id = 0) inséré en REPLACE écrase donc la ligne existante de la journée au lieu de s'ajouter.
      */
     private suspend fun saveSubStates(
         entryId: Long,
         general: GeneralStateEntity,
         psy: PsychologicalStateEntity,
         symptom: SymptomStateEntity,
-        context: ContextStateEntity
+        context: ContextStateEntity,
+        measurement: BodyMeasurementEntity
     ) {
         insertGeneral(general.copy(entryId = entryId))
         insertPsychological(psy.copy(entryId = entryId))
         insertSymptom(symptom.copy(entryId = entryId))
         insertContext(context.copy(entryId = entryId))
+        insertMeasurement(measurement.copy(entryId = entryId))
     }
-
-    // --- SUPPRESSION ---
 
     /**
      * Supprime l'entrée parente.

@@ -7,6 +7,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.Button
 import android.widget.EditText
+import android.widget.TextView
 import android.widget.Toast
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
@@ -21,6 +22,7 @@ import com.audreyRetournayDiet.femSante.room.database.AppDatabase
 import com.audreyRetournayDiet.femSante.room.database.DatabaseProvider
 import com.audreyRetournayDiet.femSante.room.entity.UserEntity
 import com.audreyRetournayDiet.femSante.shared.LoadingAlert
+import com.audreyRetournayDiet.femSante.shared.optBooleanFlexible
 import kotlinx.coroutines.launch
 import org.json.JSONObject
 import timber.log.Timber
@@ -43,6 +45,8 @@ class LoginFragment : Fragment() {
     private lateinit var email: EditText
     private lateinit var connect: Button
     private lateinit var forgotPassword: Button
+    private lateinit var createAccount: TextView
+    private lateinit var legalDocuments: TextView
     private lateinit var userManager: UserManager
     private lateinit var alert: LoadingAlert
     private lateinit var db: AppDatabase
@@ -62,24 +66,20 @@ class LoginFragment : Fragment() {
         return view
     }
 
-    /**
-     * Initialise les instances des composants UI et les accès aux données (DB & Repository).
-     */
     private fun initViews(view: View) {
         db = DatabaseProvider.getDatabase(view.context)
         password = view.findViewById(R.id.Password)
         email = view.findViewById(R.id.Login)
         connect = view.findViewById(R.id.buttonConnect)
         forgotPassword = view.findViewById(R.id.buttonForgotten)
+        createAccount = view.findViewById(R.id.textCreateAccount)
+        legalDocuments = view.findViewById(R.id.textLegalDocuments)
 
         userManager = UserManager(view.context)
         alert = LoadingAlert(requireActivity())
         userRepository = UserRepository(db.userDao())
     }
 
-    /**
-     * Configure les actions de clics sur les boutons de connexion et de récupération.
-     */
     private fun setupListeners() {
         connect.setOnClickListener {
             Timber.v("Clic : Tentative de connexion")
@@ -90,12 +90,18 @@ class LoginFragment : Fragment() {
             Timber.d("Navigation : Mot de passe oublié")
             startActivity(Intent(activity, ForgottenActivity::class.java))
         }
+
+        createAccount.setOnClickListener {
+            Timber.d("Navigation : Inscription")
+            (activity as? LoginActivity)?.showRegister()
+        }
+
+        legalDocuments.setOnClickListener {
+            Timber.d("Navigation : Documents légaux")
+            (activity as? LoginActivity)?.showDocs()
+        }
     }
 
-    /**
-     * Gère la logique de clic sur le bouton de connexion.
-     * Effectue une validation locale simple avant de lancer l'appel API via une Coroutine.
-     */
     private fun onConnectClicked() {
         val emailText = email.text.toString().trim()
         val passwordText = password.text.toString().trim()
@@ -148,11 +154,15 @@ class LoginFragment : Fragment() {
         emailText: String,
         passwordText: String
     ) {
-        // Extraction des droits d'accès
-        val lifetimeAccess = apiResult.data?.optBoolean("lifetimeAccess", false) ?: false
-        Timber.v("Droits d'accès : Premium=$lifetimeAccess")
+        // Extraction des droits d'accès. La clé JSON renvoyée par l'API est "A vie"
+        // (booléen = is_null(VALID_DATE) côté serveur), pas "lifetimeAccess".
+        // Lecture *tolérante* au type (booléen / tinyint 1-0 / chaîne "1") : cf. FlexibleBoolean.
+        val lifetimeAccess = apiResult.data?.optBooleanFlexible("A vie") ?: false
+        // Accès aux contenus (freemium) : clé API "acces", calculée côté serveur
+        // (VALID_DATE null = à vie, OU VALID_DATE >= aujourd'hui) — inclut donc déjà l'à-vie.
+        val hasAccess = apiResult.data?.optBooleanFlexible("acces") ?: false
+        Timber.v("Droits d'accès : à vie=$lifetimeAccess, accès contenu=$hasAccess")
 
-        // 1️⃣ Synchronisation Locale (Room)
         // Recherche de l'utilisateur ou création s'il se connecte pour la première fois sur ce device
         Timber.d("Room : Recherche de l'utilisateur en local")
         val userId: String? = when (val userResult = userRepository.getUser(emailText)) {
@@ -184,24 +194,30 @@ class LoginFragment : Fragment() {
             return
         }
 
-        // 2️⃣ Mise à jour du UserStore (SharedPreferences)
         val newUser = AppUser(
             id = userId,
             lifetimeAccess = lifetimeAccess,
             email = emailText,
-            password = passwordText
+            password = passwordText,
+            hasAccess = hasAccess
         )
 
-        UserStore(requireContext()).saveUser(newUser)
+        val store = UserStore(requireContext())
+        store.saveUser(newUser)
+
+        // Token personnel (Sanctum) émis par le serveur : requis pour les flux vidéo/audio.
+        val token = apiResult.data?.optString("token").orEmpty()
+        if (token.isNotBlank()) {
+            store.saveToken(token)
+            Timber.i("Session : token d'authentification stocké.")
+        } else {
+            Timber.w("Session : réponse de connexion sans token.")
+        }
         Timber.i("Session : Utilisateur $emailText sauvegardé dans le Store")
 
-        // 3️⃣ Navigation finale
         navigateToHome()
     }
 
-    /**
-     * Redirige l'utilisateur vers l'écran d'accueil et ferme l'activité de login.
-     */
     private fun navigateToHome() {
         Timber.d("Navigation -> HomeActivity")
         val intent = Intent(requireActivity(), HomeActivity::class.java)
@@ -211,9 +227,6 @@ class LoginFragment : Fragment() {
         }
     }
 
-    /**
-     * Affiche un message d'erreur via un Toast.
-     */
     private fun showError(message: String) {
         Toast.makeText(requireContext(), message, Toast.LENGTH_LONG).show()
     }

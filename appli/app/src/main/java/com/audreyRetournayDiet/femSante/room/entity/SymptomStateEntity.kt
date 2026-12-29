@@ -30,7 +30,7 @@ import com.audreyRetournayDiet.femSante.room.type.PainZone
             onDelete = ForeignKey.CASCADE
         )
     ],
-    indices = [Index(value = ["entry_id"])]
+    indices = [Index(value = ["entry_id"], unique = true)]
 )
 data class SymptomStateEntity(
 
@@ -55,7 +55,27 @@ data class SymptomStateEntity(
     @ColumnInfo(name = "others")
     val others : String? = "",
 
-    /** Transit digestif du jour, selon l'échelle de Bristol (standard médical à 7 types). */
+    /** Constipation du jour — exclusive avec [hasDiarrhea] (un seul des deux par journée). */
+    @ColumnInfo(name = "has_constipation", defaultValue = "0")
+    val hasConstipation: Boolean = false,
+
+    /** Diarrhée du jour — exclusive avec [hasConstipation]. */
+    @ColumnInfo(name = "has_diarrhea", defaultValue = "0")
+    val hasDiarrhea: Boolean = false,
+
+    /**
+     * Type de selles selon l'échelle de Bristol : types 1 à 3 avec une constipation, 5 à 7 avec
+     * une diarrhée (voir [BristolType.typesFor]). Reste à [BristolType.NON_RENSEIGNE] sans
+     * constipation ni diarrhée.
+     */
     @ColumnInfo(name = "bristol_type", defaultValue = "NON_RENSEIGNE")
-    val bristolType: BristolType = BristolType.NON_RENSEIGNE
+    val bristolType: BristolType = BristolType.NON_RENSEIGNE,
+
+    /**
+     * Douleur **par zone** : zone → intensité (1 à 10), saisie via la carte du corps.
+     * Capture l'intensité (1–10) en plus de la simple présence enregistrée par [localizedPains].
+     * Sérialisé par [com.audreyRetournayDiet.femSante.room.converter.PainZoneLevelConverter].
+     */
+    @ColumnInfo(name = "pain_by_zone", defaultValue = "")
+    val painByZone: Map<PainZone, Int> = emptyMap()
 )

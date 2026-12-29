@@ -1,0 +1,368 @@
+<resources>
+
+    <!-- Titre de l'application -->
+    <string name="app_name">FemSanté</string>
+
+    <!-- Onboarding -->
+    <string name="onboarding_welcome_title">Bienvenue</string>
+    <string name="onboarding_welcome_description">Conçue par une diététicienne diplômée avec des experts du bien-être, FemSanté accompagne chaque femme à chaque étape de sa vie. Que tu souhaites simplement mieux comprendre ton cycle, apaiser ta digestion ou soulager des déséquilibres comme le SMOP (ex-SOPK), l\'endométriose et le SPM, trouve des réponses concrètes et 100 % naturelles.</string>
+    <string name="onboarding_content_title">Un contenu qui te ressemble</string>
+    <string name="onboarding_content_description">Recettes, boîte à outils et guide FODMAP : tout est pensé et validé par une diététicienne spécialisée.</string>
+    <string name="onboarding_privacy_title">Tes données restent chez toi</string>
+    <string name="onboarding_privacy_description">Ton journal et ton cycle sont chiffrés et ne quittent jamais ton téléphone.</string>
+    <string name="onboarding_skip">Passer</string>
+    <string name="onboarding_next">Suivant</string>
+    <string name="onboarding_start">Commencer</string>
+
+    <!-- Ecran de connexion -->
+    <string name="connect">Connexion</string>
+    <string name="e_mail_demand">Saisissez votre e-mail</string>
+    <string name="password_demand">Saissisez votre mot de passe</string>
+    <string name="login_no_account">Pas encore de compte ? <b>Créer un compte</b></string>
+    <string name="login_legal_documents">Documents légaux</string>
+    <!-- Ecran d'inscription -->
+    <string name="secret_answer">Réponse à la question secrète</string>
+    <string name="register_price">Cliquez pour choisir un abonnement</string>
+    <string name="register_question">Cliquez pour choisir une question</string>
+    <string name="neme_demand">Saisissez votre prénom</string>
+    <string name="reduction_code">Code de réduction</string>
+    <string name="reduction_code_to_valid">Validez le code de réduction</string>
+    <string name="register_has_account">Déjà un compte ? <b>Se connecter</b></string>
+
+    <!-- Option du menu -->
+
+    <string name="option_alim">Nutrition</string>
+    <string name="option_tete">Bien dans ta tête</string>
+    <string name="option_corps">Bien dans ton corps</string>
+    <string name="option_outils">Boîte à outils</string>
+    <string name="pdf">A explorer</string>
+
+    <!-- Art-thérapie -->
+    <!-- Exo Player -->
+
+    <string name="exo_prev">Précédent</string>
+    <string name="exo_rewind">Reculer</string>
+    <string name="exo_shuffle">Aléatoire</string>
+    <string name="exo_repeat_toggle">Répéter</string>
+    <string name="exo_play">Lire</string>
+    <string name="exo_pause">Pause</string>
+    <string name="exo_fastforward">Avancer</string>
+    <string name="exo_next">Suivant</string>
+    <string name="exo_vr">VR</string>
+    <string name="exo_position">Position</string>
+    <string name="exo_duration">Durée</string>
+    <string name="exo_fullscreen">Plein écran</string>
+
+    <!-- boîte à outils -->
+    <!--Yoga -->
+    <string name="icone_description">Icône de l\'application</string>
+    <string name="ebook">Les secrets des micronutriments</string>
+    <string name="ressources">Ressources nutrition</string>
+    <string name="fodmap_title">Guide FODMAP</string>
+    <string name="fodmap_info_toggle_closed">Qu\'est-ce que le FODMAP ? ⌄</string>
+    <string name="fodmap_info_toggle_open">Qu\'est-ce que le FODMAP ? ⌃</string>
+    <string name="fodmap_info_intro">Les FODMAPs sont des sucres et glucides fermentescibles que l\'intestin grêle absorbe mal. Chez les personnes sensibles (syndrome de l\'intestin irritable, ballonnements chroniques), ils descendent dans le côlon où ils fermentent rapidement et peuvent provoquer gaz et inconfort.</string>
+    <string name="fodmap_info_families_title">Les 4 familles</string>
+    <string name="fodmap_info_families">• Oligosaccharides : ail, oignon, blé, légumineuses…\n• Disaccharides : lactose (lait, yaourts classiques…)\n• Monosaccharides : fructose en excès (miel, pommes…)\n• Polyols : sorbitol, mannitol (champignons, prunes, édulcorants…)</string>
+    <string name="fodmap_info_dose">La plupart des aliments ne sont pas interdits, mais limités à une dose : une petite quantité peut être tolérée là où une portion plus généreuse devient un problème. C\'est pourquoi chaque fiche indique une portion-limite plutôt qu\'un simple interdit.</string>
+    <string name="fodmap_food_meta">%1$s · %2$s</string>
+    <string name="fodmap_search_hint">Rechercher un aliment</string>
+    <string name="fodmap_status_all">Tout</string>
+    <string name="fodmap_portion_value">Portion limite : %1$s</string>
+    <string name="fodmap_empty">Aucun aliment trouvé</string>
+
+    <!-- Connexion/Inscription -->
+
+    <string name="password_forgotten">Mot de passe oublié ?</string>
+    <string name="change_password">Changer le mot de passe</string>
+    <string name="register">Inscription</string>
+
+
+    <string name="register_pay">Payer l\'inscription</string>
+    <string name="password_demand_2">Confirmez le mot de passe</string>
+    <string name="paiement">Paiement</string>
+    <string name="card_payment">Carte bancaire</string>
+    <string name="payment_paypal_coming_soon">Paiement par carte disponible dès maintenant. PayPal arrive prochainement.</string>
+    <string name="card_expiration_month">Mois</string>
+    <string name="card_expiration_year">Année</string>
+    <string name="security_code">Code de sécurité</string>
+    <string name="card_number">Numero de carte</string>
+    <string name="credit_card_pay">Payer</string>
+    <string name="CGV_help">Veuillez accepter les conditions générales de vente</string>
+    <string name="cgv_button">Conditions générales de vente</string>
+    <string name="cgu">Conditions générales d\'utilisation</string>
+    <string name="continue_without_subscription">Continuer sans abonnement</string>
+
+    <!-- Recettes -->
+    <string name="recipe">Recettes</string>
+    <string name="breakfeast">Petit-déjeuner</string>
+    <string name="entry">Entrées</string>
+    <string name="plats">Plats</string>
+    <string name="dessert">Desserts</string>
+
+    <string name="price">Prix à payer:</string>
+    <string name="price_placeholder" translatable="false">0 €</string>
+    <string name="account">Mon compte</string>
+    <string name="account_preferences">Mes préférences</string>
+    <string name="preferences_title">Mes préférences</string>
+    <string name="preferences_cycle_section">Mon cycle</string>
+    <string name="preferences_save">Enregistrer</string>
+    <string name="preferences_saved">Préférences enregistrées</string>
+    <string name="legal_mentions">Mentions légales</string>
+    <string name="confidentiality">Politiques de confidentialité</string>
+    <string name="password_change">Changer de mot de passe</string>
+    <string name="login_name" translatable="false" />
+    <string name="documents">Documents</string>
+    <string name="welcome">Bienvenue</string>
+    <string name="subscribe_update">Mise à jour de l\'abonnement</string>
+    <string name="password_help">Le mot de passe est composé d\'au moins 8 caractères contenant au moins 1 majuscule, 1 caractère spécial et 1 minuscule</string>
+    <string name="loading">En attente de la réponse Internet…</string>
+
+    <string name="facebook_app_id">24442016295389259</string>
+    <string name="exo_settings">Paramètres exo</string>
+    <string name="exo_menuOn">Menu Exo on</string>
+    <string name="exo_menuOff">Exo Menu off</string>
+    <string name="exo_fullscreen_off">Plein écran arrêt</string>
+    <string name="previous_month">Mois précédent</string>
+    <string name="next_month">Mois suivant</string>
+    <string name="date">13 Janvier 2026</string>
+    <string name="sample_empty_daily">Aucune donnée enregistrée pour cette journée.</string>
+    <string name="daily_add">Ajouter un suivi</string>
+    <string name="quality_day">Qualité de la journée</string>
+    <string name="causes_quality_day">Quelles sont les causes ?</string>
+    <string name="other_details">Autres précisions…</string>
+    <string name="symptom_nausea">Nausées</string>
+    <string name="symptom_transit_title">Transit</string>
+    <string name="symptom_constipation">Constipation</string>
+    <string name="symptom_diarrhea">Diarrhée</string>
+    <string name="symptom_stool_type_title">Type de selles</string>
+    <string name="symptom_stool_type_unspecified">Non précisé</string>
+    <string name="others_symptoms">Autres observations</string>
+    <string name="others_symptom_hint">Décrivez d\'autres symptômes…</string>
+    <string name="action_save_entry">Enregistrer les choix</string>
+    <string name="msg_save_success">Entrée enregistré avec succés</string>
+    <string name="msg_save_error">Une erreur est survenue, réessaie dans un instant.</string>
+    <string name="discard_entry_title">Quitter sans enregistrer ?</string>
+    <string name="discard_entry_message">Ta saisie du jour n\'a pas été enregistrée et sera perdue.</string>
+    <string name="discard_entry_confirm">Quitter</string>
+    <string name="discard_entry_cancel">Continuer la saisie</string>
+    <string name="entry_remove">Supprimer l\'entrée</string>
+    <string name="entry_modify">Modifier l\'entrée</string>
+    <string name="daily_resume">Résumé du jour</string>
+    <string name="logout">Se déconnecter</string>
+
+    <!-- Section "Pour toi aujourd'hui" -->
+    <string name="pour_toi_banner_incitatif">Pour des recommandations plus personnalisées, renseigne ton ressenti du jour dans ton journal.</string>
+    <string name="pour_toi_banner_action">Remplir mon journal</string>
+    <string name="badge_recommande">Recommandé pour toi</string>
+
+    <!-- Onglets de navigation -->
+    <string name="nav_pour_toi">Pour toi</string>
+    <string name="nav_decouvrir">Découvrir</string>
+
+    <!-- Onglet "Pour toi" : geste du jour + reste des recommandations -->
+    <string name="geste_du_jour_label">Ton geste du jour</string>
+    <string name="geste_du_jour_prefix">Aujourd\'hui, tu pourrais essayer :</string>
+    <string name="geste_du_jour_action">Découvrir</string>
+    <string name="pour_toi_more_title">Recommandé pour toi</string>
+    <string name="pour_toi_empty">Rien de particulier à te proposer aujourd\'hui.\nPrends soin de toi, à ton rythme 🌿</string>
+
+    <!-- Onglet Calendrier -->
+    <string name="tab_calendar">Calendrier</string>
+    <string name="legend_pain_title">Douleur du jour</string>
+    <string name="legend_pain_low">Faible</string>
+    <string name="legend_pain_mid">Modérée</string>
+    <string name="legend_pain_high">Forte</string>
+    <string name="legend_cycle_title">Cycle</string>
+    <string name="legend_period">Règles</string>
+    <string name="legend_predicted">Prévu</string>
+
+    <!-- Suivi de cycle -->
+    <string name="cycle_section_title">Suivi du cycle</string>
+    <string name="cycle_period_today">Règles ce jour</string>
+    <string name="cycle_period_predicted_hint">Prévision : décoche si tes règles ne sont pas arrivées.</string>
+    <string name="cycle_flow_label">Abondance du flux</string>
+    <string name="cycle_flow_light">Léger</string>
+    <string name="cycle_flow_medium">Moyen</string>
+    <string name="cycle_flow_heavy">Abondant</string>
+    <string name="cycle_spotting">Spotting (pertes hors règles)</string>
+    <string name="cycle_profile_title">Comment sont tes cycles ?</string>
+    <string name="cycle_profile_message">Pour adapter le suivi à ta situation. Tu pourras le modifier plus tard.</string>
+    <string name="cycle_profile_regular">Réguliers</string>
+    <string name="cycle_profile_irregular">Irréguliers</string>
+    <string name="cycle_profile_absent">Absents ou sous pilule</string>
+    <string name="cycle_length_label">Durée moyenne du cycle (jours)</string>
+    <string name="period_length_label">Durée des règles (jours)</string>
+    <string name="cycle_invite_message">Pour un suivi adapté à ta situation, renseigne tes cycles dans tes préférences. Tu pourras les modifier à tout moment.</string>
+    <string name="cycle_invite_configure">Configurer</string>
+    <string name="cycle_invite_later">Plus tard</string>
+    <string name="cycle_phase_label">Phase estimée : %1$s</string>
+    <string name="day_no_tracking">Pas de suivi le %1$s</string>
+    <string name="shopping_step_add">Ajouter une part</string>
+    <string name="shopping_step_remove">Retirer une part</string>
+    <!-- Descriptions accessibles des cases du calendrier -->
+    <string name="day_quality_good">bonne journée</string>
+    <string name="day_quality_medium">journée moyenne</string>
+    <string name="day_quality_bad">journée difficile</string>
+    <string name="day_cd_period">règles</string>
+    <string name="day_cd_period_predicted">règles prévues</string>
+    <string name="cycle_phase_menstruelle">Menstruelle</string>
+    <string name="cycle_phase_folliculaire">Folliculaire</string>
+    <string name="cycle_phase_ovulation">Ovulation</string>
+    <string name="cycle_phase_luteale">Lutéale</string>
+    <string name="cycle_phase_indeterminee">Indéterminée</string>
+
+    <!-- Récap médical (PDF pour un professionnel de santé) -->
+    <string name="report_button">Récap pour mon médecin</string>
+    <string name="report_dialog_title">Récap pour mon médecin</string>
+    <string name="report_period_label">Sur quelle période ?</string>
+    <string name="report_period_1">1 mois</string>
+    <string name="report_period_3">3 mois</string>
+    <string name="report_period_6">6 mois</string>
+    <string name="report_format_label">Niveau de détail</string>
+    <string name="report_format_summary">Synthèse seule</string>
+    <string name="report_format_journal">Synthèse + journal jour par jour</string>
+    <string name="report_privacy_note">🔒 Généré sur ton téléphone. Rien n\'est envoyé à nos serveurs — tu choisis toi-même avec qui le partager.</string>
+    <string name="report_share">Partager</string>
+    <string name="report_save">Enregistrer</string>
+    <string name="report_saved">Récap enregistré.</string>
+    <string name="report_cancel">Annuler</string>
+    <string name="report_error">Impossible de générer le récap pour le moment.</string>
+
+    <!-- Saisie : onglets réorganisés + carte de douleur -->
+    <string name="tab_corps_douleur">Corps &amp; douleur</string>
+    <string name="tab_moral_sommeil">Moral &amp; sommeil</string>
+    <string name="tab_mode_vie">Mode de vie</string>
+    <string name="pain_map_title">Où as-tu mal aujourd\'hui ?</string>
+    <string name="pain_map_face">Face</string>
+    <string name="pain_map_back">Dos</string>
+    <string name="pain_map_hint">Touche une zone, puis règle l\'intensité. Une zone non touchée = aucune douleur.</string>
+    <string name="pain_remove_zone">Retirer cette zone</string>
+    <string name="pain_validate">Valider</string>
+    <string name="pain_level_low">1 · léger</string>
+    <string name="pain_level_high">10 · fort</string>
+    <string name="fatigue_title">Fatigue</string>
+    <string name="fatigue_question">Ressens-tu de la fatigue aujourd\'hui ?</string>
+
+    <!-- Sommeil -->
+    <string name="sleep_title">Sommeil</string>
+    <string name="sleep_bedtime">Coucher</string>
+    <string name="sleep_waketime">Réveil</string>
+    <string name="sleep_bedtime_value">Coucher : %1$s</string>
+    <string name="sleep_waketime_value">Réveil : %1$s</string>
+    <string name="sleep_bedtime_title">Heure de coucher</string>
+    <string name="sleep_waketime_title">Heure de réveil</string>
+    <string name="sleep_duration">Durée de sommeil : %1$s</string>
+    <string name="sleep_duration_empty">Renseigne le coucher et le réveil pour la durée.</string>
+
+    <!-- Journal de gratitude -->
+    <string name="gratitude_title">Gratitude</string>
+    <string name="gratitude_subtitle">Note un moment positif de ta journée.</string>
+    <string name="gratitude_hint">Le positif du jour</string>
+
+    <!-- Mesures corporelles -->
+    <string name="tab_mesures">Mesures</string>
+    <string name="measures_title">Mes mesures</string>
+    <string name="measures_note">Le poids n\'est pas l\'indicateur principal : les tours (taille, hanches) reflètent mieux tes évolutions.</string>
+    <string name="measures_weight">Poids (kg)</string>
+    <string name="measures_waist">Tour de taille (cm)</string>
+    <string name="measures_hips">Tour de hanches (cm)</string>
+    <string name="measures_thighs">Tour de cuisses (cm)</string>
+    <string name="measures_chest">Tour de poitrine (cm)</string>
+    <string name="measures_arms">Tour de bras (cm)</string>
+
+    <!-- Courbes de tendance des mesures -->
+    <string name="trend_button">Mon évolution</string>
+    <string name="trend_title">Mon évolution</string>
+    <string name="trend_empty">Aucune mesure enregistrée pour l\'instant.</string>
+
+    <!-- Contenus bien-être (vidéos / audios) -->
+    <string name="media_videos">Vidéos</string>
+    <string name="media_audios">Audios</string>
+    <string name="media_premium_badge">Contenu premium</string>
+    <string name="media_empty">Aucun contenu pour ce filtre.</string>
+
+    <!-- Micronutriments -->
+    <string name="micronutrients_title">Micronutriments</string>
+    <string name="micronutrients_tab_fiches">Fiches</string>
+    <string name="micronutrients_tab_interactions">Interactions</string>
+    <string name="micronutrient_intake_title">Apports conseillés</string>
+    <string name="micronutrient_intake_women">Femmes</string>
+    <string name="micronutrient_intake_men">Hommes</string>
+    <string name="micronutrient_intake_pregnant">Enceintes</string>
+    <string name="micronutrient_intake_breastfeeding">Allaitantes</string>
+    <string name="micronutrient_sources_title">Sources (pour 100 g)</string>
+    <string name="micronutrient_cofactors_title">Cofacteurs d\'assimilation</string>
+    <string name="micronutrient_notes_title">À savoir</string>
+
+    <!-- Lexique des plantes (Boîte à outils / Phytothérapie) -->
+    <string name="plant_lexicon_link_title">LEXIQUE DES PLANTES</string>
+    <string name="plant_lexicon_link_description">49 plantes classées : symptômes, dosage et contre-indications.</string>
+    <string name="plant_lexicon_title">Lexique des plantes</string>
+    <string name="plant_lexicon_search_hint">Rechercher une plante</string>
+    <string name="plant_lexicon_filters_title">Catégories de symptôme</string>
+    <string name="plant_lexicon_author">Par Audrey Retournay — Diététicienne</string>
+    <string name="plant_detail_target_symptoms_title">Symptômes ciblés</string>
+    <string name="plant_detail_parts_used_title">Partie utilisée</string>
+    <string name="plant_detail_properties_title">Propriétés</string>
+    <string name="plant_detail_galenic_forms_title">Formes galéniques</string>
+    <string name="plant_detail_max_dose_title">Dose maximale par jour</string>
+    <string name="plant_detail_contraindications_title">Contre-indications</string>
+
+    <string name="premium_upsell_title">Passe à la vitesse supérieure</string>
+    <string name="premium_upsell_subtitle">Débloque l\'intégralité des protocoles pour soulager durablement tes douleurs, calmer l\'inflammation et retrouver un équilibre hormonal.</string>
+    <string name="premium_upsell_benefit_movement_title">🧘‍♀️ Mouvement &amp; Renforcement</string>
+    <string name="premium_upsell_benefit_movement_desc">Accès complet à toutes les vidéos de Pilates, Fitness et aux séances de Yoga « Calme intérieur ».</string>
+    <string name="premium_upsell_benefit_therapy_title">🧠 Thérapies psycho-corporelles avancées</string>
+    <string name="premium_upsell_benefit_therapy_desc">Tous les modules de sophrologie dynamique (épaules, miroir, éventails) et sophrologie profonde (déplacement du négatif), les séances d\'auto-hypnose pour l\'apaisement et d\'art-thérapie ciblée (tristesse, peur, gestion des émotions).</string>
+    <string name="premium_upsell_benefit_meditation_title">🌿 Méditations guidées spécifiques</string>
+    <string name="premium_upsell_benefit_meditation_desc">Séances audio exclusives pour calmer la douleur, apaiser la colère et restaurer la confiance en soi.</string>
+    <string name="premium_upsell_offers_title">Tarifs</string>
+    <string name="premium_upsell_recommended_badge">⭐ LE CHOIX RECOMMANDÉ</string>
+    <string name="premium_upsell_trust_secure">🔒 Paiement 100 % sécurisé et sans engagement pour l\'abonnement d\'un mois</string>
+    <string name="premium_upsell_trust_privacy">🌿 Zéro revente de données intimes : tes informations de santé restent strictement confidentielles et protégées.</string>
+    <string name="premium_upsell_trust_donation">💜 Un pourcentage des bénéfices est reversé à Asso\'SOPK et Justice Endométriose.</string>
+    <string name="premium_upsell_cta">Continuer vers le paiement</string>
+    <string name="premium_upsell_later">Plus tard</string>
+    <string name="free_trial_activate_button">Activer l\'essai gratuit</string>
+    <string name="debug_toggle_access" translatable="false">Basculer accès premium (debug)</string>
+
+    <!-- Navigation recettes (écran unifié) -->
+    <string name="recipe_browse_all">Tout</string>
+    <string name="recipe_browse_my_phase">Ma phase</string>
+    <string name="recipe_browse_filters">Filtres</string>
+    <string name="recipe_browse_filters_count">Filtres (%1$d)</string>
+    <string name="recipe_browse_reset">Réinitialiser</string>
+    <string name="recipe_browse_apply">Voir les résultats (%1$d)</string>
+    <string name="recipe_browse_empty">Aucune recette ne correspond à ta sélection.</string>
+    <string name="recipe_not_found">Cette recette n\'est plus disponible.</string>
+
+    <!-- Recette du jour (Pour toi) -->
+    <string name="recipe_of_day_label">🍽️ Ta recette du jour</string>
+    <string name="recipe_of_day_action">Voir la recette</string>
+    <string name="recipe_of_day_phase">Adaptée à ta phase %1$s</string>
+    <string name="micronutrients_phase_label">🌿 Pour ta phase %1$s</string>
+
+    <!-- Liste de courses -->
+    <string name="recipe_add_to_list">Ajouter à ma liste</string>
+    <string name="recipe_remove_from_list">Retirer de ma liste</string>
+    <string name="recipe_added_to_list">Ajouté à ta liste de courses</string>
+    <string name="shopping_list_tab">Ma liste</string>
+    <string name="shopping_list_title">Ma liste de courses</string>
+    <string name="shopping_list_recipes_count">%1$d recette(s)</string>
+    <string name="shopping_list_progress">%1$d / %2$d pris</string>
+    <string name="shopping_list_empty">Ta liste est vide.\nAjoute des recettes depuis leur fiche 🛒</string>
+    <string name="shopping_list_browse_recipes">Parcourir les recettes</string>
+    <string name="shopping_list_clear">Vider la liste</string>
+    <string name="shopping_list_clear_title">Vider la liste ?</string>
+    <string name="shopping_list_clear_message">Les recettes et les ingrédients cochés seront supprimés. Cette action est irréversible.</string>
+
+    <!-- Fiche recette native -->
+    <string name="recipe_ingredients">Ingrédients</string>
+    <string name="recipe_steps">Préparation</string>
+    <string name="recipe_tip">Le conseil nutritionnel</string>
+    <string name="recipe_meta_prep">Prépa %1$d min</string>
+    <string name="recipe_meta_cook">Cuisson %1$d min</string>
+    <string name="recipe_meta_cook_none">Sans cuisson</string>
+
+</resources>

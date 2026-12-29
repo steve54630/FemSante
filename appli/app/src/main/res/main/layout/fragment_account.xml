@@ -15,12 +15,11 @@
 
         <TextView
             android:id="@+id/textView2"
-            style="@style/AppTextAppearance.TitleFancy"
+            style="@style/AppTextAppearance.TitleFancy.Hero"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="36dp"
             android:text="@string/account"
-            android:textSize="50sp"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent" />
 
@@ -58,6 +57,16 @@
             app:layout_constraintTop_toBottomOf="@+id/textViewLogin" />
 
         <Button
+            android:id="@+id/buttonPreferences"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:text="@string/account_preferences"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@+id/buttonPasswordChanged" />
+
+        <Button
             android:id="@+id/buttonCGU"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -65,7 +74,7 @@
             android:text="@string/cgu"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/buttonPasswordChanged" />
+            app:layout_constraintTop_toBottomOf="@+id/buttonPreferences" />
 
         <Button
             android:id="@+id/buttonCGV"
@@ -107,6 +116,20 @@
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@+id/buttonConfidentiality" />
 
+        <!-- Debug uniquement (masqué en release) : bascule l'accès premium en local pour tester
+             l'écran verrouillé sans dépendre du serveur ni d'un compte dédié. -->
+        <Button
+            android:id="@+id/buttonDebugToggleAccess"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:text="@string/debug_toggle_access"
+            android:visibility="gone"
+            tools:visibility="visible"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@+id/buttonUpdateAbonnement" />
+
         <Button
             android:id="@+id/buttonLogout"
             android:layout_width="wrap_content"
@@ -119,7 +142,7 @@
             app:iconTint="@android:color/black"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/buttonUpdateAbonnement" />
+            app:layout_constraintTop_toBottomOf="@+id/buttonDebugToggleAccess" />
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 </ScrollView>

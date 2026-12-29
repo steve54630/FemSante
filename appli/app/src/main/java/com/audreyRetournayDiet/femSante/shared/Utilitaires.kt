@@ -2,10 +2,7 @@ package com.audreyRetournayDiet.femSante.shared
 
 import android.content.Context
 import android.content.Intent
-import android.os.Bundle
 import android.widget.Toast
-import com.audreyRetournayDiet.femSante.repository.ApiResult
-import com.audreyRetournayDiet.femSante.repository.remote.VideoManager
 import org.json.JSONException
 import org.json.JSONObject
 import timber.log.Timber
@@ -24,8 +21,11 @@ object Utilitaires {
     }
 
     /**
-     * Gère la récupération de l'URL et le lancement de l'Intent Vidéo.
-     * Cette fonction permet de déporter la logique réseau hors des Views.
+     * Lance le lecteur vidéo pour un titre donné.
+     *
+     * Ne transmet que le titre (et le flag PDF) : c'est le VideoViewModel qui appelle l'API,
+     * pour que la gestion du token et le refresh de session (401) s'appliquent à tous les
+     * lancements vidéo, par un seul chemin.
      */
     fun videoLaunch(
         titre: String?,
@@ -33,26 +33,12 @@ object Utilitaires {
         intent: Intent,
         context: Context,
     ) {
-        val api = VideoManager(context)
+        val map = HashMap<String, String>()
+        map["Title"] = titre ?: ""
+        map["PDF"] = pdf ?: "non"
 
-        api.getVideoUrl(titre!!) { apiResult ->
-            when (apiResult) {
-                is ApiResult.Success -> {
-                    val extrasVideo = Bundle()
-                    val map = HashMap<String, String>()
-                    map["Title"] = titre
-                    map["URL"] = apiResult.data!!.getString("url")
-                    map["PDF"] = pdf!!
-
-                    extrasVideo.putSerializable("map", map)
-                    intent.putExtras(extrasVideo)
-                    context.startActivity(intent)
-                }
-                is ApiResult.Failure -> {
-                    Toast.makeText(context, apiResult.message, Toast.LENGTH_LONG).show()
-                }
-            }
-        }
+        intent.putExtra("map", map)
+        context.startActivity(intent)
     }
 
     /**

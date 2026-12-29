@@ -8,9 +8,8 @@ import androidx.lifecycle.lifecycleScope
 import com.audreyRetournayDiet.femSante.R
 import com.audreyRetournayDiet.femSante.repository.remote.UserManager
 import com.audreyRetournayDiet.femSante.shared.LoadingAlert
-import com.audreyRetournayDiet.femSante.shared.NothingSelectedSpinnerAdapter
 import com.audreyRetournayDiet.femSante.shared.Utilitaires
-import com.audreyRetournayDiet.femSante.viewModels.login.ForgottenViewModel
+import com.audreyRetournayDiet.femSante.viewmodels.login.ForgottenViewModel
 import kotlinx.coroutines.launch
 import org.json.JSONObject
 import timber.log.Timber
@@ -31,9 +30,11 @@ class ForgottenActivity : AppCompatActivity() {
     private lateinit var email: EditText
     private lateinit var answer: EditText
     private lateinit var changePasswordBtn: Button
-    private lateinit var questionSpinner: Spinner
+    private lateinit var questionDropdown: AutoCompleteTextView
     private lateinit var alert: LoadingAlert
     private lateinit var forgottenViewModel: ForgottenViewModel
+
+    private var selectedQuestionKey: String? = null
 
     /**
      * Map des questions de sécurité.
@@ -51,27 +52,21 @@ class ForgottenActivity : AppCompatActivity() {
         Timber.d("onCreate : Initialisation de la récupération de mot de passe")
 
         initViews()
-        setupSpinner()
+        setupQuestionDropdown()
         setupViewModel()
         setupListeners()
     }
 
-    /**
-     * Initialise les références des composants UI.
-     */
     private fun initViews() {
         password = findViewById(R.id.Password)
         confirm = findViewById(R.id.ChangePassword)
         email = findViewById(R.id.Login)
         answer = findViewById(R.id.Answer)
         changePasswordBtn = findViewById(R.id.buttonConnect)
-        questionSpinner = findViewById(R.id.spinnerQuestion)
+        questionDropdown = findViewById(R.id.dropdownQuestion)
         alert = LoadingAlert(this)
     }
 
-    /**
-     * Configure le ViewModel et ses interactions avec l'UI (Loading, Error, Success).
-     */
     private fun setupViewModel() {
         forgottenViewModel = ForgottenViewModel(
             userManager = UserManager(applicationContext),
@@ -86,55 +81,42 @@ class ForgottenActivity : AppCompatActivity() {
             onSuccess = { msg ->
                 Timber.i("Succès : Mot de passe réinitialisé")
                 Utilitaires.showToast(msg, this)
-                // Redirection vers l'écran de connexion après succès
                 startActivity(Intent(this, LoginActivity::class.java))
                 finish()
             }
         )
     }
 
-    /**
-     * Configure le Spinner avec l'adaptateur personnalisé pour gérer l'absence de sélection.
-     */
-    private fun setupSpinner() {
+    /** Configure le menu déroulant pour le choix de la question de sécurité. */
+    private fun setupQuestionDropdown() {
         val adapter = ArrayAdapter(
             this,
-            android.R.layout.simple_spinner_item,
+            android.R.layout.simple_dropdown_item_1line,
             questionsMap.values.toList()
         )
-        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
+        questionDropdown.setAdapter(adapter)
 
-        questionSpinner.adapter = NothingSelectedSpinnerAdapter(
-            adapter,
-            R.layout.spinner_choice_question,
-            this
-        )
+        questionDropdown.setOnItemClickListener { _, _, _, _ ->
+            val selectedText = questionDropdown.text.toString()
+            selectedQuestionKey = questionsMap.entries.find { it.value == selectedText }?.key?.toString()
+            Timber.v("Question sélectionnée : ID $selectedQuestionKey")
+        }
     }
 
-    /**
-     * Définit les listeners d'actions.
-     */
     private fun setupListeners() {
         changePasswordBtn.setOnClickListener {
             Timber.d("Clic : Bouton de réinitialisation")
 
             if (validateFields()) {
-                // Recherche de la clé (ID) correspondant à la question sélectionnée
-                val selectedKey = questionsMap.entries.find {
-                    it.value == questionSpinner.selectedItem?.toString()
-                }?.key?.toString() ?: ""
+                Timber.d("Tentative de réinitialisation avec question ID : $selectedQuestionKey")
 
-                Timber.d("Tentative de réinitialisation avec question ID : $selectedKey")
-
-                // Construction de l'objet JSON pour l'API
                 val params = JSONObject().apply {
                     put("email", email.text.toString().trim())
                     put("password", password.text.toString())
                     put("answer", answer.text.toString().trim())
-                    put("id", selectedKey)
+                    put("id", selectedQuestionKey ?: "")
                 }
 
-                // Appel coroutine sécurisé via lifecycleScope
                 lifecycleScope.launch {
                     forgottenViewModel.changePassword(params)
                 }
@@ -154,7 +136,7 @@ class ForgottenActivity : AppCompatActivity() {
 
         val error = when {
             // Vérifie que l'utilisateur a bien choisi une question (pas le placeholder)
-            questionSpinner.selectedItem == null -> "Veuillez sélectionner une question"
+            selectedQuestionKey == null -> "Veuillez sélectionner une question"
             emailStr.isEmpty() || !Utilitaires.isValidEmail(emailStr) -> "Format e-mail incorrect"
             passStr.isEmpty() -> "Veuillez saisir un mot de passe"
             passStr != confirmStr -> "Mots de passe non identiques"

@@ -7,13 +7,17 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.Button
 import android.widget.TextView
+import android.widget.Toast
+import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import com.audreyRetournayDiet.femSante.BuildConfig
 import com.audreyRetournayDiet.femSante.R
-import com.audreyRetournayDiet.femSante.viewModels.AccountViewModel
+import com.audreyRetournayDiet.femSante.shared.UserStore
+import com.audreyRetournayDiet.femSante.viewmodels.AccountViewModel
 import com.audreyRetournayDiet.femSante.features.login.ForgottenActivity
 import com.audreyRetournayDiet.femSante.features.login.PaymentActivity
 import com.audreyRetournayDiet.femSante.features.login.LoginActivity
@@ -34,15 +38,16 @@ import timber.log.Timber
 @AndroidEntryPoint
 class AccountFragment : Fragment() {
 
-    // Hilt fournit AccountViewModel et son UserStore.
     private val viewModel: AccountViewModel by viewModels()
     private lateinit var cgu: Button
     private lateinit var cgv: Button
     private lateinit var legal: Button
     private lateinit var confidentiality: Button
     private lateinit var passwordChange: Button
+    private lateinit var preferences: Button
     private lateinit var login: TextView
     private lateinit var update: Button
+    private lateinit var debugToggleAccess: Button
     private lateinit var logout: Button
 
     override fun onCreateView(
@@ -56,15 +61,11 @@ class AccountFragment : Fragment() {
         setupObservers()
         setupStaticListeners()
 
-        // Déclenchement du chargement initial du profil
         viewModel.loadUserProfile()
 
         return view
     }
 
-    /**
-     * Lie les composants du layout aux propriétés de la classe.
-     */
     private fun initViews(view: View) {
         login = view.findViewById(R.id.textViewLogin)
         cgu = view.findViewById(R.id.buttonCGU)
@@ -72,14 +73,12 @@ class AccountFragment : Fragment() {
         legal = view.findViewById(R.id.buttonLegalMentions)
         confidentiality = view.findViewById(R.id.buttonConfidentiality)
         passwordChange = view.findViewById(R.id.buttonPasswordChanged)
+        preferences = view.findViewById(R.id.buttonPreferences)
         update = view.findViewById(R.id.buttonUpdateAbonnement)
+        debugToggleAccess = view.findViewById(R.id.buttonDebugToggleAccess)
         logout = view.findViewById(R.id.buttonLogout)
     }
 
-    /**
-     * Observe l'état du ViewModel (StateFlow) pour mettre à jour l'UI en temps réel.
-     * Utilise [repeatOnLifecycle] pour garantir une collecte sécurisée liée au cycle de vie.
-     */
     private fun setupObservers() {
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
@@ -90,10 +89,6 @@ class AccountFragment : Fragment() {
         }
     }
 
-    /**
-     * Traite les différents états émis par le ViewModel.
-     * * @param state L'état actuel du compte utilisateur.
-     */
     private fun handleAccountState(state: AccountViewModel.AccountState) {
         when (state) {
             is AccountViewModel.AccountState.Success -> {
@@ -103,8 +98,8 @@ class AccountFragment : Fragment() {
                 login.text = user.email
 
                 // Gestion dynamique du bouton d'abonnement :
-                // Masqué si l'utilisatrice possède déjà l'accès à vie.
-                update.visibility = if (user.lifetimeAccess) View.INVISIBLE else View.VISIBLE
+                // Masqué (sans réserver d'espace) si l'utilisatrice possède déjà l'accès à vie.
+                update.visibility = if (user.lifetimeAccess) View.GONE else View.VISIBLE
 
                 update.setOnClickListener {
                     Timber.d("Navigation : Tunnel de paiement (Mise à jour pour ${user.email})")
@@ -124,11 +119,7 @@ class AccountFragment : Fragment() {
         }
     }
 
-    /**
-     * Configure les clics sur les boutons dont la logique est indépendante de l'état utilisateur.
-     */
     private fun setupStaticListeners() {
-        // Gestion de la déconnexion
         logout.setOnClickListener {
             Timber.d("Action : Demande de déconnexion")
             viewModel.logout()
@@ -136,10 +127,10 @@ class AccountFragment : Fragment() {
 
         // Mapping des boutons PDF pour éviter la redondance de code
         val pdfMap = mapOf(
-            cgu to "Conditions Générales d'Utilisation.pdf",
-            cgv to "Conditions Générales de Vente.pdf",
-            legal to "Mentions Légales.pdf",
-            confidentiality to "Politique de Confidentialité.pdf"
+            cgu to "Conditions générales d'utilisation.pdf",
+            cgv to "Conditions générales de vente.pdf",
+            legal to "Mentions légales.pdf",
+            confidentiality to "Politique de confidentialité.pdf"
         )
 
         pdfMap.forEach { (button, fileName) ->
@@ -151,10 +142,24 @@ class AccountFragment : Fragment() {
             }
         }
 
-        // Redirection vers l'écran de changement de mot de passe
         passwordChange.setOnClickListener {
             Timber.d("Navigation : Écran de modification du mot de passe")
             startActivity(Intent(activity, ForgottenActivity::class.java))
+        }
+
+        preferences.setOnClickListener {
+            Timber.d("Navigation : Écran des préférences utilisateur")
+            startActivity(Intent(activity, PreferencesActivity::class.java))
+        }
+
+        // Visible seulement en debug : reconnexion normale restaure la vraie valeur serveur.
+        debugToggleAccess.isVisible = BuildConfig.DEBUG
+        debugToggleAccess.setOnClickListener {
+            val store = UserStore(requireContext())
+            store.toggleAccessForTesting()
+            val message = if (store.hasContentAccess()) "Accès premium (test)" else "Accès verrouillé (test)"
+            Timber.d("Debug : $message")
+            Toast.makeText(requireContext(), message, Toast.LENGTH_SHORT).show()
         }
     }
 

@@ -12,15 +12,16 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.audreyRetournayDiet.femSante.R
 import com.audreyRetournayDiet.femSante.room.type.PhysicalActivity
-import com.audreyRetournayDiet.femSante.viewModels.calendar.EntryViewModel
-import com.google.android.material.chip.Chip
+import com.audreyRetournayDiet.femSante.viewmodels.calendar.EntryViewModel
+import com.audreyRetournayDiet.femSante.shared.addTagChips
+import com.audreyRetournayDiet.femSante.shared.checkChipByTag
+import com.audreyRetournayDiet.femSante.shared.selectedTag
 import com.google.android.material.chip.ChipGroup
 import com.google.android.material.materialswitch.MaterialSwitch
 import com.google.android.material.textfield.TextInputEditText
 import com.google.android.material.textfield.TextInputLayout
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
-import timber.log.Timber
 
 /**
  * Fragment de saisie du contexte quotidien pour une entrée du calendrier.
@@ -36,38 +37,39 @@ class ContextFragment : Fragment(R.layout.fragment_context) {
 
     private val viewModel: EntryViewModel by activityViewModels()
 
+    /**
+     * Vrai pendant que l'UI se synchronise depuis le ViewModel. Cocher un chip par code déclenche
+     * son listener, qui renverrait au ViewModel des champs texte pas encore remplis et écraserait
+     * les données chargées en édition (repas, précision d'activité vidés).
+     */
+    private var isApplyingState = false
+
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
         val chipGroupActivity = view.findViewById<ChipGroup>(R.id.chipGroupActivity)
+        val layoutActivityDetail = view.findViewById<TextInputLayout>(R.id.layoutActivityDetail)
+        val etActivityDetail = view.findViewById<TextInputEditText>(R.id.etActivityDetail)
         val switchMedication = view.findViewById<MaterialSwitch>(R.id.switchMedication)
         val layoutMedicationList = view.findViewById<TextInputLayout>(R.id.layoutMedicationList)
         val etMedicationList = view.findViewById<TextInputEditText>(R.id.etMedicationList)
-        val etDietNotes = view.findViewById<TextInputEditText>(R.id.etDietNotes)
+        val etDietMorning = view.findViewById<TextInputEditText>(R.id.etDietMorning)
+        val etDietNoon = view.findViewById<TextInputEditText>(R.id.etDietNoon)
+        val etDietEvening = view.findViewById<TextInputEditText>(R.id.etDietEvening)
 
-        // Génération des options d'activité physique à partir de l'Enum PhysicalActivity
         if (chipGroupActivity.isEmpty()) {
-            setupPhysicalActivityChips(chipGroupActivity)
+            chipGroupActivity.addTagChips(PhysicalActivity.entries)
         }
 
-        observeState(chipGroupActivity, switchMedication, layoutMedicationList, etMedicationList, etDietNotes)
-        setupInputListeners(chipGroupActivity, switchMedication, etMedicationList, etDietNotes)
-    }
-
-    /**
-     * Génère dynamiquement les Chips basés sur l'énumération [PhysicalActivity].
-     */
-    private fun setupPhysicalActivityChips(group: ChipGroup) {
-        Timber.d("Initialisation : Génération des Chips d'activité")
-        PhysicalActivity.entries.forEach { activity ->
-            val chip = Chip(requireContext()).apply {
-                text = activity.name
-                isCheckable = true
-                this.tag = activity
-                id = View.generateViewId()
-            }
-            group.addView(chip)
-        }
+        observeState(
+            chipGroupActivity, layoutActivityDetail, etActivityDetail,
+            switchMedication, layoutMedicationList, etMedicationList,
+            etDietMorning, etDietNoon, etDietEvening
+        )
+        setupInputListeners(
+            chipGroupActivity, etActivityDetail, switchMedication, etMedicationList,
+            etDietMorning, etDietNoon, etDietEvening
+        )
     }
 
     /**
@@ -76,29 +78,49 @@ class ContextFragment : Fragment(R.layout.fragment_context) {
      */
     private fun observeState(
         group: ChipGroup,
+        layoutActivityDetail: TextInputLayout,
+        etActivityDetail: TextInputEditText,
         switch: MaterialSwitch,
         layout: TextInputLayout,
         etMed: TextInputEditText,
-        etDiet: TextInputEditText
+        etDietMorning: TextInputEditText,
+        etDietNoon: TextInputEditText,
+        etDietEvening: TextInputEditText
     ) {
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 viewModel.contextState.collect { state ->
-                    // Synchronisation de l'activité sélectionnée
-                    selectChipByTag(group, state.physicalActivity ?: PhysicalActivity.REPOS)
+                    isApplyingState = true
+                    try {
+                        val activity = state.physicalActivity ?: PhysicalActivity.REPOS
+                        group.checkChipByTag(activity)
 
-                    // État des médicaments
-                    if (switch.isChecked != state.medecineTaken) {
-                        switch.isChecked = state.medecineTaken
-                    }
-                    layout.isVisible = state.medecineTaken
+                        // Précision d'activité : pas pertinente au repos.
+                        layoutActivityDetail.isVisible = activity != PhysicalActivity.REPOS
+                        if (etActivityDetail.text?.toString() != state.activityDetail) {
+                            etActivityDetail.setText(state.activityDetail)
+                        }
 
-                    // Mise à jour sécurisée des textes (évite de réinitialiser le curseur)
-                    if (etMed.text?.toString() != state.medicationList) {
-                        etMed.setText(state.medicationList)
-                    }
-                    if (etDiet.text?.toString() != state.diet) {
-                        etDiet.setText(state.diet)
+                        if (switch.isChecked != state.medecineTaken) {
+                            switch.isChecked = state.medecineTaken
+                        }
+                        layout.isVisible = state.medecineTaken
+
+                        // Mise à jour sécurisée des textes (évite de réinitialiser le curseur)
+                        if (etMed.text?.toString() != state.medicationList) {
+                            etMed.setText(state.medicationList)
+                        }
+                        if (etDietMorning.text?.toString() != state.dietMorning) {
+                            etDietMorning.setText(state.dietMorning)
+                        }
+                        if (etDietNoon.text?.toString() != state.dietNoon) {
+                            etDietNoon.setText(state.dietNoon)
+                        }
+                        if (etDietEvening.text?.toString() != state.dietEvening) {
+                            etDietEvening.setText(state.dietEvening)
+                        }
+                    } finally {
+                        isApplyingState = false
                     }
                 }
             }
@@ -111,20 +133,25 @@ class ContextFragment : Fragment(R.layout.fragment_context) {
      */
     private fun setupInputListeners(
         group: ChipGroup,
+        etActivityDetail: TextInputEditText,
         switch: MaterialSwitch,
         etMed: TextInputEditText,
-        etDiet: TextInputEditText
+        etDietMorning: TextInputEditText,
+        etDietNoon: TextInputEditText,
+        etDietEvening: TextInputEditText
     ) {
-        // Fonction locale pour centraliser l'envoi des données vers le ViewModel
         fun pushUpdate() {
-            val selectedChipId = group.checkedChipId
-            val activity = group.findViewById<Chip>(selectedChipId)?.tag as? PhysicalActivity ?: PhysicalActivity.REPOS
+            if (isApplyingState) return
+            val activity = group.selectedTag<PhysicalActivity>() ?: PhysicalActivity.REPOS
 
             viewModel.updateContextState(
                 activity = activity,
+                activityDetail = etActivityDetail.text?.toString(),
                 medicine = switch.isChecked,
                 medications = etMed.text?.toString() ?: "",
-                diet = etDiet.text?.toString()
+                dietMorning = etDietMorning.text?.toString(),
+                dietNoon = etDietNoon.text?.toString(),
+                dietEvening = etDietEvening.text?.toString()
             )
         }
 
@@ -136,26 +163,25 @@ class ContextFragment : Fragment(R.layout.fragment_context) {
             }
         }
 
+        etActivityDetail.addTextChangedListener {
+            if (etActivityDetail.hasFocus()) pushUpdate()
+        }
+
         etMed.addTextChangedListener {
             if (etMed.hasFocus()) pushUpdate()
         }
 
-        etDiet.addTextChangedListener {
-            if (etDiet.hasFocus()) pushUpdate()
+        etDietMorning.addTextChangedListener {
+            if (etDietMorning.hasFocus()) pushUpdate()
+        }
+
+        etDietNoon.addTextChangedListener {
+            if (etDietNoon.hasFocus()) pushUpdate()
+        }
+
+        etDietEvening.addTextChangedListener {
+            if (etDietEvening.hasFocus()) pushUpdate()
         }
     }
 
-    /**
-     * Parcourt les enfants du [ChipGroup] pour cocher celui correspondant au tag cible.
-     * @param targetTag La valeur de l'énumération à sélectionner.
-     */
-    private fun selectChipByTag(group: ChipGroup, targetTag: PhysicalActivity) {
-        for (i in 0 until group.childCount) {
-            val chip = group.getChildAt(i) as Chip
-            if (chip.tag == targetTag) {
-                if (!chip.isChecked) chip.isChecked = true
-                break
-            }
-        }
-    }
 }

@@ -5,21 +5,6 @@ plugins {
     id 'com.google.dagger.hilt.android'
 }
 
-afterEvaluate {
-    if (project.hasProperty("android.injected.signing.store.file")) {
-        println "key store path: ${project.property("android.injected.signing.store.file")}"
-    }
-    if (project.hasProperty("android.injected.signing.store.password")) {
-        println "key store password: ${project.property("android.injected.signing.store.password")}"
-    }
-    if (project.hasProperty("android.injected.signing.key.alias")) {
-        println "key alias: ${project.property("android.injected.signing.key.alias")}"
-    }
-    if (project.hasProperty("android.injected.signing.key.password")) {
-        println "key password: ${project.property("android.injected.signing.key.password")}"
-    }
-}
-
 // Secrets locaux (non versionnés) lus depuis local.properties, avec repli sur les
 // variables d'environnement (utile en CI). Ne jamais committer les valeurs réelles.
 def secretProps = new Properties()
@@ -34,15 +19,19 @@ def jfrogPassword = secretProps.getProperty("JFROG_PASSWORD") ?: System.getenv("
 // local.properties / variables d'environnement, jamais codees en dur dans le source.
 def readSecret = { String key -> secretProps.getProperty(key) ?: System.getenv(key) ?: "" }
 
+// Environnement PayPal (LIVE / SANDBOX). Defaut LIVE si absent de local.properties :
+// la bascule sandbox se fait uniquement en local, jamais en dur dans le code versionne.
+def paypalEnvironment = secretProps.getProperty("PAYPAL_ENVIRONMENT") ?: System.getenv("PAYPAL_ENVIRONMENT") ?: "LIVE"
+
 android {
     namespace 'com.audreyRetournayDiet.femSante'
     compileSdkVersion 36
     defaultConfig {
         applicationId "com.audreyretournaydiet.femsanteapp"
         minSdk 26
-        targetSdk 35
-        versionCode 7
-        versionName "1.2"
+        targetSdk 36
+        versionCode 13
+        versionName "1.6"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
 
         // Secrets/config exposes au code via BuildConfig (sources : local.properties / env).
@@ -50,31 +39,21 @@ android {
         buildConfigField "String", "PAYPAL_CLIENT_ID", "\"${readSecret('PAYPAL_CLIENT_ID')}\""
         buildConfigField "String", "RETURN_URL_CARD", "\"${readSecret('RETURN_URL_CARD')}\""
         buildConfigField "String", "RETURN_URL_PAYPAL", "\"${readSecret('RETURN_URL_PAYPAL')}\""
-        buildConfigField "String", "AUTHORIZATION_HEADERS", "\"${readSecret('AUTHORIZATION_HEADERS')}\""
+        buildConfigField "String", "PAYPAL_ENVIRONMENT", "\"${paypalEnvironment}\""
     }
     sourceSets {
         main {
-            def resDir = 'src/main/res'
-            def layoutsDir = new File(projectDir, "src/main/res")
-
-            // Dossiers standards déjà couverts par resDir : les déclarer en plus comme
-            // racines séparées fait planter la compilation incrémentale des ressources
-            // (AAPT2 ne retrouve pas les fichiers nouvellement ajoutés dans values/ ou
-            // drawable/). On ne garde le hack que pour les noms de dossiers non
-            // standards (ex: "main"), qui en ont réellement besoin.
-            def standardResFolderPrefixes = [
-                "values", "drawable", "mipmap", "layout", "menu", "anim", "animator",
-                "color", "font", "interpolator", "raw", "transition", "xml"
-            ]
-
-            def layoutSets = layoutsDir.listFiles().findAll { dir ->
-                dir.isDirectory() && standardResFolderPrefixes.every { prefix -> !dir.name.startsWith(prefix) }
-            }.collect {
+            // Ressources réparties par fonctionnalité : chaque sous-dossier de res/ est une
+            // racine de ressources distincte (dont "common/" pour les ressources partagées).
+            // Aucune racine ne doit en contenir une autre : l'imbrication (res/ + res/xxx)
+            // est dépréciée et devient une erreur à partir de Gradle 9.
+            def resRoot = new File(projectDir, "src/main/res")
+            res.srcDirs = resRoot.listFiles().findAll { it.isDirectory() }.collect {
                 "src/main/res/${it.name}"
             }
-
-            res.srcDirs = [resDir, *layoutSets]
         }
+        // Schémas Room exportés : les tests de migration (androidTest) les lisent comme assets.
+        androidTest.assets.srcDirs += files("$projectDir/schemas")
     }
     buildTypes {
         release {
@@ -97,6 +76,11 @@ android {
         viewBinding true
         buildConfig true
     }
+}
+
+// Export des schémas Room (versionnés dans app/schemas) pour pouvoir tester les migrations.
+ksp {
+    arg("room.schemaLocation", "$projectDir/schemas")
 }
 
 allprojects {
@@ -127,7 +111,17 @@ dependencies {
     implementation "androidx.room:room-ktx:2.6.1"
     ksp("androidx.room:room-compiler:2.6.1")
     testImplementation "androidx.room:room-testing:2.6.0"
+    /* Tests DAO sur JVM (SQLite en mémoire) */
+    testImplementation "org.robolectric:robolectric:4.14.1"
+    testImplementation "androidx.test:core-ktx:1.6.1"
+    /* Tests de migration sur appareil (SQLCipher réel) */
+    androidTestImplementation "androidx.room:room-testing:2.6.1"
+    androidTestImplementation "androidx.test:runner:1.6.2"
+    androidTestImplementation "androidx.test:rules:1.6.1"
     implementation("androidx.security:security-crypto:1.1.0-alpha06")
+
+    /* Module Kotlin Multiplatform (logique partagée) */
+    implementation project(':shared')
 
     /* Chiffrement au repos de la base Room (RGPD - données médicales locales) */
     implementation "net.zetetic:sqlcipher-android:4.6.1"
@@ -141,6 +135,7 @@ dependencies {
     implementation 'androidx.core:core-ktx:1.15.0'
     implementation 'androidx.appcompat:appcompat:1.7.0'
     implementation 'androidx.constraintlayout:constraintlayout:2.1.4'
+    implementation 'androidx.recyclerview:recyclerview:1.3.2'
     implementation 'androidx.navigation:navigation-ui-ktx:2.7.5'
 
     /* Implémentation exo-player */
@@ -159,12 +154,11 @@ dependencies {
     implementation "androidx.datastore:datastore-preferences:1.1.1"
 
     implementation 'com.google.android.play:app-update-ktx:2.1.0'
-    implementation 'com.github.therealbush:translator:1.0.2'
-    implementation 'com.paypal.android:paypal-native-payments:1.1.0'
 
+    // Bouton PayPal natif retiré temporairement : com.paypal.android:paypal-native-payments et
+    // payment-buttons dépendaient du module PayPalNativeCheckoutClient, abandonné par PayPal.
+    // À réintroduire avec paypal-payments (PayPalClient) quand cette migration sera planifiée.
     implementation 'com.paypal.android:card-payments:1.1.0'
-    implementation 'com.paypal.android:payment-buttons:1.1.0'
-    implementation 'com.github.mhiew:android-pdf-viewer:3.2.0-beta.3'
 
     implementation 'com.google.android.material:material:1.10.0'
     implementation 'com.google.android.flexbox:flexbox:3.0.0'
