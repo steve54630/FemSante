@@ -129,7 +129,7 @@ comptés. L'appli Android compte environ 39 classes d'écran (activités et frag
 ## 11. Reste à finir côté Android (version 1.6)
 
 - [x] Bouton « Créer mon compte gratuit, sans paiement » essayé et commité.
-- [ ] Fusionner `feature/suppression-compte` dans `develop`, puis pousser.
+- [x] `feature/suppression-compte` fusionnée dans `develop`.
 - [ ] Page web de suppression de compte, lien dans Play Console, sécurité des données.
 - [ ] Mettre à jour la politique de confidentialité (suppression, paiements conservés, empreinte
       d'e-mail pour l'essai).
