@@ -12,12 +12,15 @@ struct FemSanteApp: App {
     @State private var listeCourses = ListeCoursesStore()
     @State private var acces: AccesContenuStore
     @State private var session: SessionStore
+    @State private var cycle: ServicesCycle
 
     init() {
         Polices.enregistrer()
         let acces = AccesContenuStore()
         _acces = State(initialValue: acces)
-        _session = State(initialValue: SessionStore(service: ConnexionRepository(), stockage: TrousseauSession(), acces: acces))
+        let session = SessionStore(service: ConnexionRepository(), stockage: TrousseauSession(), acces: acces)
+        _session = State(initialValue: session)
+        _cycle = State(initialValue: ServicesCycle(session: session))
         #if DEBUG
         // Pour verifier l'ecran sans cliquer : `-listeDemo YES` pre-remplit la liste.
         if UserDefaults.standard.bool(forKey: "listeDemo") {
@@ -37,6 +40,7 @@ struct FemSanteApp: App {
                 .environment(listeCourses)
                 .environment(acces)
                 .environment(session)
+                .environment(cycle)
         }
     }
 }

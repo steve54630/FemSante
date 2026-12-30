@@ -7,6 +7,7 @@ struct NutritionView: View {
     @Environment(\.dismiss) private var fermer
     @Environment(ListeCoursesStore.self) private var liste
     @Environment(AccesContenuStore.self) private var acces
+    @Environment(ServicesCycle.self) private var cycle
     @State private var onglet: OngletNutrition
 
     init(onglet: OngletNutrition = .recettes) {
@@ -32,7 +33,7 @@ struct NutritionView: View {
     @ViewBuilder
     private func contenu(de cible: OngletNutrition) -> some View {
         switch cible {
-        case .recettes: RecettesEcran(acces: acces)
+        case .recettes: RecettesEcran(acces: acces, phase: cycle.phaseActuelle())
         case .liste:
             ListeCoursesEcran(liste: liste, recettes: RecettesRepository.partage) { onglet = .recettes }
         case .ressources: RessourcesEcran()

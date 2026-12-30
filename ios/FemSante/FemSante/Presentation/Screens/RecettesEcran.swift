@@ -1,15 +1,16 @@
 import SwiftUI
 
 /// Ecran Recettes branche sur les vraies donnees, avec navigation vers la fiche.
-/// En DEBUG, un menu permet de fixer l'acces premium et la phase du cycle (les vraies sources
-/// arriveront avec le compte et l'ecran Calendrier).
+/// La phase vient du suivi de cycle (calcul Kotlin partage) ; elle est « inconnue » tant qu'aucune regle n'est
+/// saisie (l'ecran Calendrier arrive). En DEBUG, un menu permet de la forcer.
 struct RecettesEcran: View {
     @State private var viewModel: RecettesViewModel
     @State private var recetteOuverte: Recette?
     @State private var premiumAffiche = false
 
-    init(acces: AccesContenuSource) {
-        _viewModel = State(initialValue: RecettesViewModel(source: RecettesRepository.partage, acces: acces))
+    /// - Parameter phase: la phase du cycle du jour (calcul partage avec Android), `nil` si aucune a proposer.
+    init(acces: AccesContenuSource, phase: PhaseCycle? = nil) {
+        _viewModel = State(initialValue: RecettesViewModel(source: RecettesRepository.partage, acces: acces, phase: phase))
     }
 
     var body: some View {

@@ -1,0 +1,23 @@
+import Foundation
+
+/// Les jours de cycle saisis par l'utilisatrice (`CycleRepository`, Android).
+protocol CycleSource {
+    func joursRegles() -> Set<JourCalendaire>
+    /// Tous les jours saisis (regles ou non) : un jour deja traite ne doit plus apparaitre comme prevu.
+    func joursSaisis() -> Set<JourCalendaire>
+    func jour(_ jour: JourCalendaire) -> JourCycle?
+    func enregistrer(_ jour: JourCycle) throws
+    func supprimer(_ jour: JourCalendaire) throws
+}
+
+protocol ReglagesCycleSource {
+    func reglages() -> ReglagesCycle
+    func enregistrer(_ reglages: ReglagesCycle)
+}
+
+/// Calcul de la phase et prevision des regles. Une seule implementation : le code Kotlin de `:shared`,
+/// le meme qu'Android (`Data/Interop/CalculCycleKotlin`). Un protocole ici pour tester sans Kotlin.
+protocol CalculCycle {
+    func phase(joursRegles: Set<JourCalendaire>, cible: JourCalendaire, reglages: ReglagesCycle) -> PhaseCycle?
+    func previsions(joursRegles: Set<JourCalendaire>, reglages: ReglagesCycle, horizon: Int) -> Set<JourCalendaire>
+}

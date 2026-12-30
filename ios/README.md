@@ -15,6 +15,23 @@ Les données de santé restent **sur l'appareil**, sans IA ni suivi tiers (voir 
    (JPEG, 800 px de large max) pendant la compilation.
 4. Tests : **⌘U** dans Xcode (lancés par le développeur).
 
+## Suivre Android
+
+Ce qui suit Android **sans effort**, ce qui demande une action, et le test qui le signale.
+
+| Si tu changes sur Android… | Sur iOS |
+|---|---|
+| un catalogue JSON (`assets/*.json`) | rien : la build les copie |
+| le moteur de recommandation ou le **calcul du cycle** (`:shared`) | rien : iOS appelle le meme code Kotlin |
+| une **regle du cycle** | mets a jour `appli/shared/testdata/cycle_cases.json` : il est lu par `:shared:jvmTest` (Android) **et** par `CycleTests` (iOS) |
+| le **schema Room** (nouvelle version exportee dans `appli/app/schemas/`) | `CycleTests.testLeSchemaIOSCorrespondAuSchemaExporteParAndroid` echoue : ajoute une migration dans `Data/Database/MigrationsBase.swift`, puis mets `versionAndroidSuivie` a jour |
+| un ecran | a porter en SwiftUI (non partageable) |
+
+**Base chiffree** : SQLCipher (framework dynamique, telecharge par `ios/scripts/recuperer-sqlcipher.sh`, **pas dans git**,
+a lancer une fois sur une machine neuve). Cle de 256 bits aleatoire dans le Trousseau (`ThisDeviceOnly`), fichier
+hors sauvegarde iCloud. Si la cle disparait (reinstallation, autre appareil), l'ancienne base est mise de cote
+(`femsante.db.illisible-…`), une base neuve la remplace et `ServicesCycle.baseReinitialisee` passe a vrai.
+
 ## Arborescence : par couche
 
 ```
