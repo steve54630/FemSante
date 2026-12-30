@@ -65,6 +65,12 @@ final class ServicesCycle {
         return JournalRepository(base: base, utilisateur: { [weak self] in self?.identifiantUtilisateur(base) ?? "" })
     }
 
+    /// L'historique des mesures de la personne connectee.
+    var historiqueMesures: HistoriqueMesuresSource? {
+        guard let base else { return nil }
+        return JournalRepository(base: base, utilisateur: { [weak self] in self?.identifiantUtilisateur(base) ?? "" })
+    }
+
     /// Phase du cycle aujourd'hui, pour « Ma phase » des recettes. `nil` : aucune phase a proposer.
     func phaseActuelle() -> PhaseCycle? {
         guard let cycle else { return nil }

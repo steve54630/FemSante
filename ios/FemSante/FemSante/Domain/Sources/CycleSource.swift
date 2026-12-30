@@ -41,6 +41,11 @@ protocol EntreesJournalSource {
     func supprimerEntree(id: Int64) throws
 }
 
+/// Historique des mesures (`DailyRepository.getMeasurementHistory`, Android), du plus ancien au plus recent.
+protocol HistoriqueMesuresSource {
+    func historiqueMesures() -> [MesuresDuJour]
+}
+
 /// Ecriture d'une journee du journal (`DailyRepository.saveCompleteEntry` / `updateCompleteEntry`, Android).
 protocol SaisieJournalSource {
     /// Cree la journee (ou remplace celle du meme jour) si `id` est `nil`, sinon met a jour la journee `id`. Tout ou

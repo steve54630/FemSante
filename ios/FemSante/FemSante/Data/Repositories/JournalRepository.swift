@@ -3,7 +3,7 @@ import Shared
 
 /// Lecture du journal (`daily_entry` et ses 5 tables d'etat) : la douleur du jour, qui teinte la grille, et le
 /// resume d'une journee. La saisie viendra a l'etape suivante.
-final class JournalRepository: JournalSource, EntreesJournalSource, SaisieJournalSource {
+final class JournalRepository: JournalSource, EntreesJournalSource, SaisieJournalSource, HistoriqueMesuresSource {
     private let base: BaseChiffree
     private let utilisateur: () -> String
     private let calendrier: Calendar
@@ -50,6 +50,24 @@ final class JournalRepository: JournalSource, EntreesJournalSource, SaisieJourna
 
     func supprimerEntree(id: Int64) throws {
         try base.modifier("DELETE FROM daily_entry WHERE user_id = ? AND id = ?", [.texte(utilisateur()), .entier(id)])
+    }
+
+    // MARK: - Historique des mesures
+
+    func historiqueMesures() -> [MesuresDuJour] {
+        let lignes = (try? base.lignes("""
+            SELECT de.date AS date, bm.weight AS poids, bm.waist AS taille, bm.hips AS hanches,
+                   bm.thighs AS cuisses, bm.chest AS poitrine, bm.arms AS bras
+            FROM body_measurement bm JOIN daily_entry de ON de.id = bm.entry_id
+            WHERE de.user_id = ? ORDER BY de.date ASC
+            """, [.texte(utilisateur())])) ?? []
+        return lignes.compactMap { l in
+            guard let millis = l["date"]?.entier else { return nil }
+            func reel(_ cle: String) -> Double? { l[cle]?.reel }
+            return MesuresDuJour(jour: JourCalendaire(millisMinuitLocal: millis, calendrier: calendrier),
+                                 mesures: MesuresCorporelles(poidsKg: reel("poids"), tailleCm: reel("taille"), hanchesCm: reel("hanches"),
+                                                             cuissesCm: reel("cuisses"), poitrineCm: reel("poitrine"), brasCm: reel("bras")))
+        }
     }
 
     // MARK: - Ecriture

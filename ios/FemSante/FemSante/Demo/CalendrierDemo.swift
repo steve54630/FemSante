@@ -4,7 +4,7 @@ import Shared
 
 /// Donnees de demonstration en memoire pour verifier la grille a l'ecran (DEBUG, `-calendrierDemo YES`).
 /// Un cycle regulier de 28 jours : les regles du mois precedent et de ce mois, et des journees saisies.
-final class CalendrierDemo: CycleSource, JournalSource, EntreesJournalSource, SaisieJournalSource {
+final class CalendrierDemo: CycleSource, JournalSource, EntreesJournalSource, SaisieJournalSource, HistoriqueMesuresSource {
     private var jours: [JourCalendaire: JourCycle] = [:]
     private var douleurs: [JourCalendaire: Int]
     private var entrees: [JourCalendaire: JourneeJournal] = [:]
@@ -51,6 +51,12 @@ final class CalendrierDemo: CycleSource, JournalSource, EntreesJournalSource, Sa
                                        symptomes: brouillon.symptomes, contexte: brouillon.contexte, mesures: brouillon.mesures)
         douleurs[jour] = brouillon.general.douleur
         return identifiant
+    }
+
+    /// Quelques mesures sur trois mois (poids et tour de taille ; la poitrine une seule fois).
+    func historiqueMesures() -> [MesuresDuJour] {
+        [(2026, 10, 2, 63.0, 74.0), (2026, 10, 19, 62.5, 73.0), (2026, 11, 6, 61.8, 72.5), (2026, 11, 24, 61.2, 72.0), (2026, 12, 3, 60.5, 71.0)]
+            .map { MesuresDuJour(jour: JourCalendaire(annee: $0.0, mois: $0.1, jour: $0.2), mesures: MesuresCorporelles(poidsKg: $0.3, tailleCm: $0.4, poitrineCm: $0.2 == 6 ? 90 : nil)) }
     }
 
     func supprimerEntree(id: Int64) throws {

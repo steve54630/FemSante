@@ -6,6 +6,8 @@ struct CalendrierView: View {
     let viewModel: CalendrierViewModel
     /// Ouvre le detail d'un jour du mois affiche.
     var onOuvrirJour: (JourCalendaire) -> Void = { _ in }
+    /// Ouvre « Mon evolution » (courbes des mesures).
+    var onOuvrirEvolution: () -> Void = {}
 
     private let colonnes = Array(repeating: GridItem(.flexible(), spacing: 0), count: 7)
 
@@ -18,6 +20,13 @@ struct CalendrierView: View {
                 enTeteDuMois
                 grille
                 legende
+                Button(action: onOuvrirEvolution) {
+                    Label("Mon évolution", systemImage: "ruler").font(Police.texte(16, gras: true))
+                        .frame(maxWidth: .infinity, minHeight: 48)
+                        .foregroundStyle(.black)
+                        .background(Color.jauneDoux, in: Capsule())
+                }
+                .buttonStyle(.plain)
             }
             .padding(.horizontal, Espacement.l)
             .padding(.bottom, Espacement.l)
