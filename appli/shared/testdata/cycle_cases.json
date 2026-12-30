@@ -1,0 +1,537 @@
+{
+ "commentaire": "Cas communs Android / iOS du cycle. Dates ISO (AAAA-MM-JJ). Genere par un calcul de reference independant du code Kotlin ; les tests des deux plateformes doivent donner les memes resultats.",
+ "phases": [
+  {
+   "nom": "jour 1 des regles",
+   "profil": "REGULIER",
+   "longueurCycle": 28,
+   "longueurRegles": 5,
+   "regles": [
+    "2024-01-01"
+   ],
+   "cible": "2024-01-01",
+   "phase": "MENSTRUELLE"
+  },
+  {
+   "nom": "dernier jour des regles par defaut",
+   "profil": "REGULIER",
+   "longueurCycle": 28,
+   "longueurRegles": 5,
+   "regles": [
+    "2024-01-01"
+   ],
+   "cible": "2024-01-05",
+   "phase": "MENSTRUELLE"
+  },
+  {
+   "nom": "premier jour apres les regles",
+   "profil": "REGULIER",
+   "longueurCycle": 28,
+   "longueurRegles": 5,
+   "regles": [
+    "2024-01-01"
+   ],
+   "cible": "2024-01-06",
+   "phase": "FOLLICULAIRE"
+  },
+  {
+   "nom": "veille de la fenetre d'ovulation",
+   "profil": "REGULIER",
+   "longueurCycle": 28,
+   "longueurRegles": 5,
+   "regles": [
+    "2024-01-01"
+   ],
+   "cible": "2024-01-13",
+   "phase": "FOLLICULAIRE"
+  },
+  {
+   "nom": "debut de la fenetre d'ovulation",
+   "profil": "REGULIER",
+   "longueurCycle": 28,
+   "longueurRegles": 5,
+   "regles": [
+    "2024-01-01"
+   ],
+   "cible": "2024-01-14",
+   "phase": "OVULATION"
+  },
+  {
+   "nom": "jour d'ovulation",
+   "profil": "REGULIER",
+   "longueurCycle": 28,
+   "longueurRegles": 5,
+   "regles": [
+    "2024-01-01"
+   ],
+   "cible": "2024-01-15",
+   "phase": "OVULATION"
+  },
+  {
+   "nom": "fin de la fenetre d'ovulation",
+   "profil": "REGULIER",
+   "longueurCycle": 28,
+   "longueurRegles": 5,
+   "regles": [
+    "2024-01-01"
+   ],
+   "cible": "2024-01-16",
+   "phase": "OVULATION"
+  },
+  {
+   "nom": "premier jour luteal",
+   "profil": "REGULIER",
+   "longueurCycle": 28,
+   "longueurRegles": 5,
+   "regles": [
+    "2024-01-01"
+   ],
+   "cible": "2024-01-17",
+   "phase": "LUTEALE"
+  },
+  {
+   "nom": "dernier jour avant l'indetermination",
+   "profil": "REGULIER",
+   "longueurCycle": 28,
+   "longueurRegles": 5,
+   "regles": [
+    "2024-01-01"
+   ],
+   "cible": "2024-02-15",
+   "phase": "LUTEALE"
+  },
+  {
+   "nom": "premier jour indetermine",
+   "profil": "REGULIER",
+   "longueurCycle": 28,
+   "longueurRegles": 5,
+   "regles": [
+    "2024-01-01"
+   ],
+   "cible": "2024-02-16",
+   "phase": "INDETERMINEE"
+  },
+  {
+   "nom": "cible avant toute regle",
+   "profil": "REGULIER",
+   "longueurCycle": 28,
+   "longueurRegles": 5,
+   "regles": [
+    "2024-01-11"
+   ],
+   "cible": "2024-01-06",
+   "phase": "INDETERMINEE"
+  },
+  {
+   "nom": "profil irregulier avec phase",
+   "profil": "IRREGULIER",
+   "longueurCycle": 28,
+   "longueurRegles": 5,
+   "regles": [
+    "2024-01-01"
+   ],
+   "cible": "2024-01-08",
+   "phase": "FOLLICULAIRE"
+  },
+  {
+   "nom": "profil absent ou pilule",
+   "profil": "ABSENT_OU_PILULE",
+   "longueurCycle": 28,
+   "longueurRegles": 5,
+   "regles": [
+    "2024-01-01"
+   ],
+   "cible": "2024-01-08",
+   "phase": "AUCUNE"
+  },
+  {
+   "nom": "cycle declare au minimum (borne 21)",
+   "profil": "REGULIER",
+   "longueurCycle": 10,
+   "longueurRegles": 5,
+   "regles": [
+    "2024-01-01"
+   ],
+   "cible": "2024-01-09",
+   "phase": "OVULATION"
+  },
+  {
+   "nom": "cycle declare au maximum (borne 35)",
+   "profil": "REGULIER",
+   "longueurCycle": 60,
+   "longueurRegles": 5,
+   "regles": [
+    "2024-01-01"
+   ],
+   "cible": "2024-01-21",
+   "phase": "OVULATION"
+  },
+  {
+   "nom": "cycle declare 35 ovulation tardive",
+   "profil": "REGULIER",
+   "longueurCycle": 35,
+   "longueurRegles": 5,
+   "regles": [
+    "2024-01-01"
+   ],
+   "cible": "2024-01-22",
+   "phase": "OVULATION"
+  },
+  {
+   "nom": "regles de 7 jours",
+   "profil": "REGULIER",
+   "longueurCycle": 28,
+   "longueurRegles": 7,
+   "regles": [
+    "2024-01-01"
+   ],
+   "cible": "2024-01-07",
+   "phase": "MENSTRUELLE"
+  },
+  {
+   "nom": "regles de 7 jours jour suivant",
+   "profil": "REGULIER",
+   "longueurCycle": 28,
+   "longueurRegles": 7,
+   "regles": [
+    "2024-01-01"
+   ],
+   "cible": "2024-01-08",
+   "phase": "FOLLICULAIRE"
+  },
+  {
+   "nom": "deux cycles de 30 jours",
+   "profil": "REGULIER",
+   "longueurCycle": 28,
+   "longueurRegles": 5,
+   "regles": [
+    "2024-01-01",
+    "2024-01-31"
+   ],
+   "cible": "2024-02-15",
+   "phase": "OVULATION"
+  },
+  {
+   "nom": "trois cycles irreguliers moyenne tronquee",
+   "profil": "REGULIER",
+   "longueurCycle": 28,
+   "longueurRegles": 5,
+   "regles": [
+    "2024-01-01",
+    "2024-01-27",
+    "2024-02-24"
+   ],
+   "cible": "2024-03-08",
+   "phase": "OVULATION"
+  },
+  {
+   "nom": "moyenne bornee a 21",
+   "profil": "REGULIER",
+   "longueurCycle": 28,
+   "longueurRegles": 5,
+   "regles": [
+    "2024-01-01",
+    "2024-01-11"
+   ],
+   "cible": "2024-01-19",
+   "phase": "OVULATION"
+  },
+  {
+   "nom": "regles sur plusieurs jours consecutifs",
+   "profil": "REGULIER",
+   "longueurCycle": 28,
+   "longueurRegles": 5,
+   "regles": [
+    "2024-01-01",
+    "2024-01-02",
+    "2024-01-03",
+    "2024-01-04"
+   ],
+   "cible": "2024-01-04",
+   "phase": "MENSTRUELLE"
+  },
+  {
+   "nom": "deux episodes dont un ancien",
+   "profil": "REGULIER",
+   "longueurCycle": 28,
+   "longueurRegles": 5,
+   "regles": [
+    "2024-01-01",
+    "2024-01-02",
+    "2024-01-30",
+    "2024-01-31"
+   ],
+   "cible": "2024-02-14",
+   "phase": "OVULATION"
+  },
+  {
+   "nom": "saisie apres la cible ignoree",
+   "profil": "REGULIER",
+   "longueurCycle": 28,
+   "longueurRegles": 5,
+   "regles": [
+    "2024-01-01",
+    "2024-01-29"
+   ],
+   "cible": "2024-01-21",
+   "phase": "LUTEALE"
+  }
+ ],
+ "previsions": [
+  {
+   "nom": "un debut par defaut",
+   "profil": "REGULIER",
+   "longueurCycle": 28,
+   "longueurRegles": 5,
+   "horizon": 3,
+   "regles": [
+    "2024-01-01"
+   ],
+   "prevues": [
+    "2024-01-29",
+    "2024-01-30",
+    "2024-01-31",
+    "2024-02-01",
+    "2024-02-02",
+    "2024-02-26",
+    "2024-02-27",
+    "2024-02-28",
+    "2024-02-29",
+    "2024-03-01",
+    "2024-03-25",
+    "2024-03-26",
+    "2024-03-27",
+    "2024-03-28",
+    "2024-03-29"
+   ]
+  },
+  {
+   "nom": "profil irregulier",
+   "profil": "IRREGULIER",
+   "longueurCycle": 28,
+   "longueurRegles": 5,
+   "horizon": 3,
+   "regles": [
+    "2024-01-01"
+   ],
+   "prevues": []
+  },
+  {
+   "nom": "profil absent ou pilule",
+   "profil": "ABSENT_OU_PILULE",
+   "longueurCycle": 28,
+   "longueurRegles": 5,
+   "horizon": 3,
+   "regles": [
+    "2024-01-01"
+   ],
+   "prevues": []
+  },
+  {
+   "nom": "sans historique",
+   "profil": "REGULIER",
+   "longueurCycle": 28,
+   "longueurRegles": 5,
+   "horizon": 3,
+   "regles": [],
+   "prevues": []
+  },
+  {
+   "nom": "regles de 7 jours un cycle",
+   "profil": "REGULIER",
+   "longueurCycle": 28,
+   "longueurRegles": 7,
+   "horizon": 1,
+   "regles": [
+    "2024-01-01"
+   ],
+   "prevues": [
+    "2024-01-29",
+    "2024-01-30",
+    "2024-01-31",
+    "2024-02-01",
+    "2024-02-02",
+    "2024-02-03",
+    "2024-02-04"
+   ]
+  },
+  {
+   "nom": "regles plus longues que le cycle borne",
+   "profil": "REGULIER",
+   "longueurCycle": 28,
+   "longueurRegles": 60,
+   "horizon": 1,
+   "regles": [
+    "2024-01-01"
+   ],
+   "prevues": [
+    "2024-01-29",
+    "2024-01-30",
+    "2024-01-31",
+    "2024-02-01",
+    "2024-02-02",
+    "2024-02-03",
+    "2024-02-04",
+    "2024-02-05",
+    "2024-02-06",
+    "2024-02-07",
+    "2024-02-08",
+    "2024-02-09",
+    "2024-02-10",
+    "2024-02-11",
+    "2024-02-12",
+    "2024-02-13",
+    "2024-02-14",
+    "2024-02-15",
+    "2024-02-16",
+    "2024-02-17",
+    "2024-02-18",
+    "2024-02-19",
+    "2024-02-20",
+    "2024-02-21",
+    "2024-02-22",
+    "2024-02-23",
+    "2024-02-24",
+    "2024-02-25"
+   ]
+  },
+  {
+   "nom": "cycle declare 32",
+   "profil": "REGULIER",
+   "longueurCycle": 32,
+   "longueurRegles": 5,
+   "horizon": 1,
+   "regles": [
+    "2024-01-01"
+   ],
+   "prevues": [
+    "2024-02-02",
+    "2024-02-03",
+    "2024-02-04",
+    "2024-02-05",
+    "2024-02-06"
+   ]
+  },
+  {
+   "nom": "moyenne reelle de 30 jours",
+   "profil": "REGULIER",
+   "longueurCycle": 28,
+   "longueurRegles": 5,
+   "horizon": 1,
+   "regles": [
+    "2024-01-01",
+    "2024-01-31"
+   ],
+   "prevues": [
+    "2024-03-01",
+    "2024-03-02",
+    "2024-03-03",
+    "2024-03-04",
+    "2024-03-05"
+   ]
+  },
+  {
+   "nom": "moyenne reelle bornee a 35",
+   "profil": "REGULIER",
+   "longueurCycle": 28,
+   "longueurRegles": 5,
+   "horizon": 2,
+   "regles": [
+    "2024-01-01",
+    "2024-02-20"
+   ],
+   "prevues": [
+    "2024-03-26",
+    "2024-03-27",
+    "2024-03-28",
+    "2024-03-29",
+    "2024-03-30",
+    "2024-04-30",
+    "2024-05-01",
+    "2024-05-02",
+    "2024-05-03",
+    "2024-05-04"
+   ]
+  },
+  {
+   "nom": "episode de 3 jours consecutifs",
+   "profil": "REGULIER",
+   "longueurCycle": 28,
+   "longueurRegles": 5,
+   "horizon": 1,
+   "regles": [
+    "2024-01-01",
+    "2024-01-02",
+    "2024-01-03"
+   ],
+   "prevues": [
+    "2024-01-29",
+    "2024-01-30",
+    "2024-01-31",
+    "2024-02-01",
+    "2024-02-02"
+   ]
+  },
+  {
+   "nom": "une prevision ne recouvre pas une saisie reelle",
+   "profil": "REGULIER",
+   "longueurCycle": 28,
+   "longueurRegles": 5,
+   "horizon": 2,
+   "regles": [
+    "2024-01-01",
+    "2024-01-29",
+    "2024-01-30"
+   ],
+   "prevues": [
+    "2024-02-26",
+    "2024-02-27",
+    "2024-02-28",
+    "2024-02-29",
+    "2024-03-01",
+    "2024-03-25",
+    "2024-03-26",
+    "2024-03-27",
+    "2024-03-28",
+    "2024-03-29"
+   ]
+  },
+  {
+   "nom": "horizon de 5 cycles",
+   "profil": "REGULIER",
+   "longueurCycle": 28,
+   "longueurRegles": 5,
+   "horizon": 5,
+   "regles": [
+    "2024-01-01"
+   ],
+   "prevues": [
+    "2024-01-29",
+    "2024-01-30",
+    "2024-01-31",
+    "2024-02-01",
+    "2024-02-02",
+    "2024-02-26",
+    "2024-02-27",
+    "2024-02-28",
+    "2024-02-29",
+    "2024-03-01",
+    "2024-03-25",
+    "2024-03-26",
+    "2024-03-27",
+    "2024-03-28",
+    "2024-03-29",
+    "2024-04-22",
+    "2024-04-23",
+    "2024-04-24",
+    "2024-04-25",
+    "2024-04-26",
+    "2024-05-20",
+    "2024-05-21",
+    "2024-05-22",
+    "2024-05-23",
+    "2024-05-24"
+   ]
+  }
+ ]
+}

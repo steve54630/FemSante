@@ -97,7 +97,7 @@ class RecommendationEngineCharacterizationTest {
     }
 
     @Test
-    fun `isEmotionallyDifficultDay vrai produit le tag emotionnellement difficile, faux par defaut`() {
+    fun `isEmotionallyDifficultDay vrai produit le tag emotionnellement difficile et faux par defaut`() {
         val soutien = content(ContentType.AUDIO, "soutien")
         val catalog = mapOf(soutien to setOf<JournalTag>(JournalTag.EmotionallementDifficile))
 
@@ -195,7 +195,7 @@ class RecommendationEngineCharacterizationTest {
     }
 
     @Test
-    fun `a score egal l'ordre est audio, video, pdf puis fiche outil`() {
+    fun `a score egal l'ordre est audio puis video puis pdf puis fiche outil`() {
         val toolbox = content(ContentType.TOOLBOX, "t")
         val pdf = content(ContentType.PDF, "p")
         val video = content(ContentType.VIDEO, "v")
