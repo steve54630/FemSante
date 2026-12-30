@@ -7,12 +7,6 @@ struct SaisieJourView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            Text(viewModel.titre)
-                .font(Police.titre(28))
-                .minimumScaleFactor(0.7)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.horizontal, Espacement.l)
-                .accessibilityAddTraits(.isHeader)
             onglets
             ScrollView {
                 contenu
