@@ -35,6 +35,12 @@ kotlin {
                 implementation 'org.jetbrains.kotlin:kotlin-test:2.4.20'
             }
         }
+        // Lecture des cas communs Android / iOS (testdata/cycle_cases.json).
+        jvmTest {
+            dependencies {
+                implementation 'com.google.code.gson:gson:2.10.1'
+            }
+        }
     }
 }
 
