@@ -5,15 +5,18 @@ import SwiftUI
 /// preparation, conseil nutritionnel (seulement s'il existe).
 struct RecetteDetailView: View {
     let recette: Recette
-    /// Demo : la liste de courses n'existe pas encore, l'etat n'est donc pas conserve.
-    @State private var dansLaListe = false
+    @Environment(ListeCoursesStore.self) private var liste
+
+    private var dansLaListe: Bool { liste.contient(recette.id) }
 
     var body: some View {
         ScrollView {
             VStack(spacing: 14) {
                 entete
                 Bouton(titre: dansLaListe ? "Retirer de ma liste" : "Ajouter à ma liste",
-                       icone: dansLaListe ? "xmark" : "plus", pleineLargeur: true) { dansLaListe.toggle() }
+                       icone: dansLaListe ? "xmark" : "plus", pleineLargeur: true) {
+                    if dansLaListe { liste.retirer(recette.id) } else { liste.ajouter(recette.id) }
+                }
                 carte(titre: "Ingrédients") { ingredients }
                 carte(titre: "Préparation") { etapes }
                 if let conseil = recette.conseilNutrition, !conseil.isEmpty {
@@ -25,6 +28,7 @@ struct RecetteDetailView: View {
             .padding(16)
         }
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar(.hidden, for: .tabBar) // comme l'activite de detail d'Android : pas de barre du bas
     }
 
     private var entete: some View {

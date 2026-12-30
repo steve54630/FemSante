@@ -2,6 +2,9 @@ import Foundation
 
 /// Charge `recipes.json` une seule fois (equivalent de `RecipeContentRepository`, `@Singleton`).
 final class RecettesRepository: RecettesSource {
+    /// Instance commune (`@Singleton` cote Android) : le catalogue n'est lu qu'une fois.
+    static let partage = RecettesRepository()
+
     private let bundle: Bundle
     private var cache: [Recette]?
 

@@ -5,7 +5,7 @@ import os
 /// Equivalent de `fragment_explore.xml` + `ExploreFragment` (Android) : un titre et quatre boutons
 /// qui ouvriront chacun leur section (la navigation arrive quand les sections existeront).
 struct DecouvrirView: View {
-    @State private var chemin: [RubriqueDecouvrir] = []
+    @State private var nutritionOuverte = false
 
     var onOuvrir: (RubriqueDecouvrir) -> Void = { rubrique in
         Logger(subsystem: "fr.femsante.app", category: "navigation")
@@ -13,18 +13,6 @@ struct DecouvrirView: View {
     }
 
     var body: some View {
-        NavigationStack(path: $chemin) {
-            accueil
-                .navigationDestination(for: RubriqueDecouvrir.self) { rubrique in
-                    switch rubrique {
-                    case .nutrition: RecettesEcran()
-                    default: EmptyView()
-                    }
-                }
-        }
-    }
-
-    private var accueil: some View {
         ScrollView {
             VStack(spacing: 0) {
                 Text("Découvrir")
@@ -42,14 +30,26 @@ struct DecouvrirView: View {
             .padding(.bottom, 24)
         }
         .fondAppli()
-        .toolbar(.hidden, for: .navigationBar)
+        .fullScreenCover(isPresented: $nutritionOuverte) { NutritionView(onglet: ongletNutritionInitial) }
+        #if DEBUG
+        .onAppear { if UserDefaults.standard.bool(forKey: "ouvrirNutrition") { nutritionOuverte = true } }
+        #endif
+    }
+
+    private var ongletNutritionInitial: OngletNutrition {
+        #if DEBUG
+        // Pour verifier un onglet sans cliquer : `-ouvrirNutrition YES -ongletNutrition liste`.
+        return UserDefaults.standard.string(forKey: "ongletNutrition").flatMap(OngletNutrition.init(rawValue:)) ?? .recettes
+        #else
+        return .recettes
+        #endif
     }
 }
 
 extension DecouvrirView {
-    /// Seule « Nutrition » (Recettes) existe pour l'instant ; les autres rubriques restent a construire.
+    /// Seule « Nutrition » existe pour l'instant ; les autres rubriques restent a construire.
     fileprivate func ouvrir(_ rubrique: RubriqueDecouvrir) {
-        if rubrique == .nutrition { chemin.append(rubrique) } else { onOuvrir(rubrique) }
+        if rubrique == .nutrition { nutritionOuverte = true } else { onOuvrir(rubrique) }
     }
 }
 

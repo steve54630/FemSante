@@ -9,13 +9,27 @@ import SwiftUI
 
 @main
 struct FemSanteApp: App {
+    @State private var listeCourses = ListeCoursesStore()
+
     init() {
         Polices.enregistrer()
+        #if DEBUG
+        // Pour verifier l'ecran sans cliquer : `-listeDemo YES` pre-remplit la liste.
+        if UserDefaults.standard.bool(forKey: "listeDemo") {
+            let store = ListeCoursesStore()
+            store.vider()
+            store.ajouter("houmous_betteraves"); store.fixerNombre("houmous_betteraves", 2)
+            store.ajouter("salade_ete"); store.ajouter("veloute_epinards_amandes")
+            store.fixerCoche("Sel, poivre", true)
+            _listeCourses = State(initialValue: store)
+        }
+        #endif
     }
 
     var body: some Scene {
         WindowGroup {
             ContentView()
+                .environment(listeCourses)
         }
     }
 }

@@ -4,7 +4,7 @@ import SwiftUI
 /// En DEBUG, un menu permet de fixer l'acces premium et la phase du cycle (les vraies sources
 /// arriveront avec le compte et l'ecran Calendrier).
 struct RecettesEcran: View {
-    @State private var viewModel = RecettesViewModel(source: RecettesRepository())
+    @State private var viewModel = RecettesViewModel(source: RecettesRepository.partage)
     @State private var recetteOuverte: Recette?
     @State private var premiumAffiche = false
 
@@ -12,7 +12,6 @@ struct RecettesEcran: View {
         RecettesView(viewModel: viewModel) { recette in
             if viewModel.estVerrouillee(recette) { premiumAffiche = true } else { recetteOuverte = recette }
         }
-        .navigationBarTitleDisplayMode(.inline)
         .navigationDestination(item: $recetteOuverte) { RecetteDetailView(recette: $0) }
         .sheet(isPresented: $premiumAffiche) { PremiumProvisoire() }
         #if DEBUG

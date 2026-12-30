@@ -18,6 +18,10 @@ extension Color {
     static let texteRecette = Color(hex: 0x333333)
     static let noteRecette = Color(hex: 0x8A8A8A)
 
+    /// Texte de la liste de courses (`onSurface` 0xFF222222) et son gris attenue (`muted` 0xFF9A9A9A).
+    static let texteListe = Color(hex: 0x222222)
+    static let texteListeAttenue = Color(hex: 0x9A9A9A)
+
     init(hex: UInt32) {
         self.init(
             red: Double((hex >> 16) & 0xFF) / 255,
