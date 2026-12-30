@@ -4,9 +4,13 @@ import SwiftUI
 /// En DEBUG, un menu permet de fixer l'acces premium et la phase du cycle (les vraies sources
 /// arriveront avec le compte et l'ecran Calendrier).
 struct RecettesEcran: View {
-    @State private var viewModel = RecettesViewModel(source: RecettesRepository.partage)
+    @State private var viewModel: RecettesViewModel
     @State private var recetteOuverte: Recette?
     @State private var premiumAffiche = false
+
+    init(acces: AccesContenuSource) {
+        _viewModel = State(initialValue: RecettesViewModel(source: RecettesRepository.partage, acces: acces))
+    }
 
     var body: some View {
         RecettesView(viewModel: viewModel) { recette in
@@ -22,7 +26,7 @@ struct RecettesEcran: View {
     #if DEBUG
     private var menuDemo: some View {
         Menu("Démo") {
-            Toggle("Accès premium", isOn: $viewModel.aAcces)
+            ToggleAccesDemo()
             Picker("Phase", selection: $viewModel.phaseCourante) {
                 Text("Inconnue").tag(PhaseCycle?.none)
                 Text("Menstruelle").tag(PhaseCycle?.some(.menstruelle))

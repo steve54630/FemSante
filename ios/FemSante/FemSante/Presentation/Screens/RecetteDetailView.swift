@@ -17,10 +17,10 @@ struct RecetteDetailView: View {
                        icone: dansLaListe ? "xmark" : "plus", pleineLargeur: true) {
                     if dansLaListe { liste.retirer(recette.id) } else { liste.ajouter(recette.id) }
                 }
-                carte(titre: "Ingrédients") { ingredients }
-                carte(titre: "Préparation") { etapes }
+                CarteSection(titre: "Ingrédients") { ingredients }
+                CarteSection(titre: "Préparation") { etapes }
                 if let conseil = recette.conseilNutrition, !conseil.isEmpty {
-                    carte(titre: "Le conseil nutritionnel", fond: .jourMoyen) {
+                    CarteSection(titre: "Le conseil nutritionnel", fond: .jourMoyen) {
                         Text(conseil).font(Police.texte(16)).foregroundStyle(.black)
                     }
                 }
@@ -102,22 +102,6 @@ struct RecetteDetailView: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
         }
-    }
-
-    /// Carte de section : titre bleu en capitales, filet, contenu (`SummarySectionTitle` / `SummaryDivider`).
-    private func carte<Contenu: View>(titre: String, fond: Color = .white,
-                                      @ViewBuilder contenu: () -> Contenu) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
-            Text(titre.uppercased())
-                .font(Police.texte(14, gras: true)).foregroundStyle(Color.bleuApp)
-                .accessibilityAddTraits(.isHeader)
-            Rectangle().fill(Color(hex: 0xE0E0E0)).frame(height: 1).padding(.top, 6).padding(.bottom, 10)
-            contenu()
-        }
-        .padding(16)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(RoundedRectangle(cornerRadius: Espacement.rayonCarte).fill(fond)
-            .shadow(color: .black.opacity(0.1), radius: 3, y: 1))
     }
 }
 

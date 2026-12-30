@@ -73,6 +73,7 @@
             "",
             "# Ressources : le JSON, puis chaque fiche PDF qu'il cite (copiees telles quelles).",
             "cp \"$ASSETS/resources.json\" \"$DEST/resources.json\"",
+            "cp \"$ASSETS/fodmap.json\" \"$ASSETS/micronutrients.json\" \"$ASSETS/nutrient_interactions.json\" \"$DEST/\"",
             "grep -o '\"pdf\": *\"[^\"]*\"' \"$ASSETS/resources.json\" | sed 's/.*: *\"\\(.*\\)\"/\\1/' | while read -r PDF; do",
             "  if [ -f \"$ASSETS/$PDF\" ]; then cp \"$ASSETS/$PDF\" \"$DEST/$PDF\"; else echo \"warning: PDF introuvable : $PDF\"; fi",
             "done",

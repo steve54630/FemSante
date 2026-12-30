@@ -116,7 +116,7 @@ final class RecettesTests: XCTestCase {
     }
 
     func testViewModelCompteTousLesFiltresActifs() {
-        let vm = RecettesViewModel(source: SourceFixe(liste: catalogue), phase: .menstruelle)
+        let vm = RecettesViewModel(source: SourceFixe(liste: catalogue), acces: AccesContenuStore(), phase: .menstruelle)
         XCTAssertEqual(vm.libelleBoutonFiltres, "Filtres")
         vm.categorie = .entree
         vm.phaseSeulement = true
@@ -127,14 +127,14 @@ final class RecettesTests: XCTestCase {
     }
 
     func testViewModelMaPhaseNEstPasProposeeSiPhaseInconnue() {
-        let vm = RecettesViewModel(source: SourceFixe(liste: catalogue), phase: .indeterminee)
+        let vm = RecettesViewModel(source: SourceFixe(liste: catalogue), acces: AccesContenuStore(), phase: .indeterminee)
         XCTAssertFalse(vm.phaseDisponible)
         vm.phaseSeulement = true
         XCTAssertEqual(vm.nombreFiltresActifs, 0)
     }
 
     func testViewModelApercuTientCompteDeLaCategorieEtDeLaPhase() {
-        let vm = RecettesViewModel(source: SourceFixe(liste: catalogue), phase: .menstruelle)
+        let vm = RecettesViewModel(source: SourceFixe(liste: catalogue), acces: AccesContenuStore(), phase: .menstruelle)
         vm.categorie = .entree
         XCTAssertEqual(vm.apercu(tags: ["Sans gluten"]), 2)
         XCTAssertEqual(vm.apercu(tags: ["Express"]), 1)
@@ -142,7 +142,7 @@ final class RecettesTests: XCTestCase {
     }
 
     func testViewModelReinitialiserRemetToutAZero() {
-        let vm = RecettesViewModel(source: SourceFixe(liste: catalogue), phase: .menstruelle)
+        let vm = RecettesViewModel(source: SourceFixe(liste: catalogue), acces: AccesContenuStore(), phase: .menstruelle)
         vm.categorie = .dessert; vm.phaseSeulement = true; vm.tagsSelectionnes = ["Express"]
         vm.reinitialiserFiltres()
         XCTAssertEqual(vm.nombreFiltresActifs, 0)
@@ -151,10 +151,11 @@ final class RecettesTests: XCTestCase {
 
     func testPremiumSansAccesEstVerrouille() throws {
         let gratuite = try echantillon()[0], payante = try echantillon()[1]
-        let sans = RecettesViewModel(source: SourceFixe(liste: []), aAcces: false)
+        let acces = AccesContenuStore(aAcces: false)
+        let sans = RecettesViewModel(source: SourceFixe(liste: []), acces: acces)
         XCTAssertFalse(sans.estVerrouillee(gratuite))
         XCTAssertTrue(sans.estVerrouillee(payante))
-        sans.aAcces = true
+        acces.aAcces = true
         XCTAssertFalse(sans.estVerrouillee(payante))
     }
 }

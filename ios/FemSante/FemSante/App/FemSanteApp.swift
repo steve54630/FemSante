@@ -10,6 +10,7 @@ import SwiftUI
 @main
 struct FemSanteApp: App {
     @State private var listeCourses = ListeCoursesStore()
+    @State private var acces = AccesContenuStore()
 
     init() {
         Polices.enregistrer()
@@ -30,6 +31,7 @@ struct FemSanteApp: App {
         WindowGroup {
             ContentView()
                 .environment(listeCourses)
+                .environment(acces)
         }
     }
 }

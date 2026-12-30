@@ -4,23 +4,23 @@ import Observation
 /// Etat et logique de l'ecran de navigation des recettes (`RecipeBrowseViewModel`, Android).
 ///
 /// Garde l'etat des filtres (categorie, « Ma phase », tags) et recalcule la liste via `FiltreRecettes`.
-/// L'acces premium et la phase du cycle sont **injectes** : ils viendront du compte et de l'ecran
+/// L'acces premium (partage par l'appli) et la phase du cycle sont **injectes** : ils viendront du compte et de l'ecran
 /// Calendrier ; d'ici la, l'ecran de demonstration les fixe.
 @MainActor @Observable
 final class RecettesViewModel {
     private let toutesLesRecettes: [Recette]
 
     var phaseCourante: PhaseCycle?
-    var aAcces: Bool
+    private let acces: AccesContenuSource
 
     var categorie: CategorieRecette?
     var phaseSeulement = false
     var tagsSelectionnes: Set<String> = []
 
-    init(source: RecettesSource, phase: PhaseCycle? = nil, aAcces: Bool = false) {
+    init(source: RecettesSource, acces: AccesContenuSource, phase: PhaseCycle? = nil) {
         toutesLesRecettes = source.toutes()
         phaseCourante = phase
-        self.aAcces = aAcces
+        self.acces = acces
     }
 
     var recettes: [Recette] {
@@ -54,5 +54,5 @@ final class RecettesViewModel {
     }
 
     /// Une recette premium sans acces mene a l'ecran premium au lieu de la fiche.
-    func estVerrouillee(_ recette: Recette) -> Bool { recette.estPremium && !aAcces }
+    func estVerrouillee(_ recette: Recette) -> Bool { recette.estPremium && !acces.aAcces }
 }
