@@ -19,14 +19,14 @@ struct CalendrierEcran: View {
         if UserDefaults.standard.bool(forKey: "calendrierDemo") {
             let demo = CalendrierDemo()
             _viewModel = State(initialValue: CalendrierViewModel(cycle: demo, journal: demo, reglages: services.reglages, calcul: services.calcul, invitation: services.invitation))
-            detail = { DetailJourViewModel(jour: $0, cycle: demo, reglages: services.reglages, calcul: services.calcul, peutEnregistrer: true) }
+            detail = { DetailJourViewModel(jour: $0, cycle: demo, reglages: services.reglages, calcul: services.calcul, journal: demo, peutEnregistrer: true) }
             return
         }
         #endif
         _viewModel = State(initialValue: CalendrierViewModel(cycle: services.cycle, journal: services.journal,
                                                              reglages: services.reglages, calcul: services.calcul, invitation: services.invitation))
         detail = { DetailJourViewModel(jour: $0, cycle: services.cycle, reglages: services.reglages, calcul: services.calcul,
-                                       peutEnregistrer: services.peutEnregistrer) }
+                                       journal: services.entreesJournal, peutEnregistrer: services.peutEnregistrer) }
     }
 
     var body: some View {

@@ -1,11 +1,13 @@
 #if DEBUG
 import Foundation
+import Shared
 
 /// Donnees de demonstration en memoire pour verifier la grille a l'ecran (DEBUG, `-calendrierDemo YES`).
 /// Un cycle regulier de 28 jours : les regles du mois precedent et de ce mois, et des journees saisies.
-final class CalendrierDemo: CycleSource, JournalSource {
+final class CalendrierDemo: CycleSource, JournalSource, EntreesJournalSource {
     private var jours: [JourCalendaire: JourCycle] = [:]
-    private let douleurs: [JourCalendaire: Int]
+    private var douleurs: [JourCalendaire: Int]
+    private var entrees: [JourCalendaire: JourneeJournal] = [:]
 
     init(aujourdhui: JourCalendaire = .aujourdhui()) {
         let debut = aujourdhui.ajouter(jours: -30)
@@ -18,6 +20,21 @@ final class CalendrierDemo: CycleSource, JournalSource {
             d[aujourdhui.ajouter(jours: decalage)] = douleur
         }
         douleurs = d
+
+        // Une journee complete (il y a 3 jours) et une journee presque vide (il y a 14 jours).
+        let complete = aujourdhui.ajouter(jours: -3)
+        entrees[complete] = JourneeJournal(
+            id: 1, jour: complete,
+            general: EtatGeneral(estFatiguee: true, douleur: 9, coucherMinutes: 23 * 60 + 15, leverMinutes: 7 * 60),
+            psychologique: EtatPsychologique(humeur: .mauvaise, causes: [.stress, .autre], autres: "Dispute", gratitude: "Une amie m'a appelée."),
+            symptomes: EtatSymptomes(nausees: true, autres: "Ballonnements le soir", diarrhee: true, bristol: .type6,
+                                     douleurParZone: [(.tete, 3), (.bassin, 8), (.lombaires, 8)]),
+            contexte: EtatContexte(activite: .marche, detailActivite: "20 min", medicamentPris: true, medicaments: "Paracétamol",
+                                   repasMatin: "Porridge", repasMidi: "Salade de lentilles", repasSoir: nil),
+            mesures: MesuresCorporelles(poidsKg: 60.5, tailleCm: 70))
+        let simple = aujourdhui.ajouter(jours: -14)
+        entrees[simple] = JourneeJournal(id: 2, jour: simple, general: EtatGeneral(douleur: 2),
+                                        psychologique: EtatPsychologique(humeur: .bonne, causes: [.stress]))
     }
 
     func joursRegles() -> Set<JourCalendaire> { Set(jours.values.filter(\.estRegles).map(\.jour)) }
@@ -26,5 +43,11 @@ final class CalendrierDemo: CycleSource, JournalSource {
     func enregistrer(_ jour: JourCycle) throws { jours[jour.jour] = jour }
     func supprimer(_ jour: JourCalendaire) throws { jours[jour] = nil }
     func douleursParJour() -> [JourCalendaire: Int] { douleurs }
+    func entree(le jour: JourCalendaire) -> JourneeJournal? { entrees[jour] }
+    func supprimerEntree(id: Int64) throws {
+        guard let jour = entrees.first(where: { $0.value.id == id })?.key else { return }
+        entrees[jour] = nil
+        douleurs[jour] = nil
+    }
 }
 #endif

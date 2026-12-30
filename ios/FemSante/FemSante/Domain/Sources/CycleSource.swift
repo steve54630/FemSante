@@ -33,3 +33,10 @@ protocol JournalSource {
     /// Douleur (0 a 10) de chaque jour ayant une saisie « general ».
     func douleursParJour() -> [JourCalendaire: Int]
 }
+
+/// Lecture et suppression d'une journee du journal (`DailyRepository.observeDailyEntry` / `deleteEntry`, Android).
+protocol EntreesJournalSource {
+    func entree(le jour: JourCalendaire) -> JourneeJournal?
+    /// Supprime la journee et, en cascade, tous ses etats.
+    func supprimerEntree(id: Int64) throws
+}
