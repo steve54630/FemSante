@@ -8,6 +8,7 @@ struct CalendrierEcran: View {
     @State private var reglagesOuverts = false
     private let reglages: ReglagesCycleSource
     private let detail: (JourCalendaire) -> DetailJourViewModel
+    private let saisie: (JourCalendaire, JourneeJournal?) -> SaisieJourViewModel
 
     init(services: ServicesCycle) {
         reglages = services.reglages
@@ -20,6 +21,7 @@ struct CalendrierEcran: View {
             let demo = CalendrierDemo()
             _viewModel = State(initialValue: CalendrierViewModel(cycle: demo, journal: demo, reglages: services.reglages, calcul: services.calcul, invitation: services.invitation))
             detail = { DetailJourViewModel(jour: $0, cycle: demo, reglages: services.reglages, calcul: services.calcul, journal: demo, peutEnregistrer: true) }
+            saisie = { SaisieJourViewModel(jour: $0, existante: $1, source: demo, peutEnregistrer: true) }
             return
         }
         #endif
@@ -27,13 +29,14 @@ struct CalendrierEcran: View {
                                                              reglages: services.reglages, calcul: services.calcul, invitation: services.invitation))
         detail = { DetailJourViewModel(jour: $0, cycle: services.cycle, reglages: services.reglages, calcul: services.calcul,
                                        journal: services.entreesJournal, peutEnregistrer: services.peutEnregistrer) }
+        saisie = { SaisieJourViewModel(jour: $0, existante: $1, source: services.saisieJournal, peutEnregistrer: services.peutEnregistrer) }
     }
 
     var body: some View {
         NavigationStack {
             CalendrierView(viewModel: viewModel) { jourOuvert = $0 }
                 .onAppear { viewModel.rafraichir(); viewModel.proposerInvitationSiBesoin() } // aussi au retour du detail : la grille suit la saisie
-                .navigationDestination(item: $jourOuvert) { DetailJourEcran(viewModel: detail($0)) }
+                .navigationDestination(item: $jourOuvert) { DetailJourEcran(viewModel: detail($0), saisie: saisie) }
                 .navigationDestination(isPresented: $reglagesOuverts) { ReglagesCycleEcran(source: reglages) }
                 .alert("Comment sont tes cycles ?", isPresented: $viewModel.invitationVisible) {
                     Button("Configurer") { reglagesOuverts = true }

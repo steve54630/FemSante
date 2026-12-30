@@ -4,6 +4,8 @@ import SwiftUI
 /// Sous le cycle : le resume du journal du jour (lecture et suppression ; la saisie arrive ensuite).
 struct DetailJourView: View {
     let viewModel: DetailJourViewModel
+    var onAjouter: () -> Void = {}
+    var onModifier: () -> Void = {}
 
     var body: some View {
         ScrollView {
@@ -41,6 +43,11 @@ struct DetailJourView: View {
                 }
                 .tint(Color.bleuApp)
                 .accessibilityLabel("Supprimer l'entrée")
+                Button(action: onModifier) {
+                    Image(systemName: "pencil").font(.title3).frame(width: 48, height: 48)
+                }
+                .tint(Color.bleuApp)
+                .accessibilityLabel("Modifier l'entrée")
             }
             ForEach(resume.sections, id: \.titre) { section in
                 CarteSection(titre: section.titre) {
@@ -54,6 +61,7 @@ struct DetailJourView: View {
                 VStack(alignment: .leading, spacing: Espacement.s) {
                     Text(viewModel.messageSansSuivi).font(Police.texte(16, gras: true))
                     Text("Aucune donnée enregistrée pour cette journée.").font(Police.texte(15)).foregroundStyle(.secondary)
+                    Bouton(titre: "Ajouter un suivi", style: .action, icone: "plus", action: onAjouter)
                 }
             }
         }

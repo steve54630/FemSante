@@ -4,7 +4,7 @@ import Shared
 
 /// Donnees de demonstration en memoire pour verifier la grille a l'ecran (DEBUG, `-calendrierDemo YES`).
 /// Un cycle regulier de 28 jours : les regles du mois precedent et de ce mois, et des journees saisies.
-final class CalendrierDemo: CycleSource, JournalSource, EntreesJournalSource {
+final class CalendrierDemo: CycleSource, JournalSource, EntreesJournalSource, SaisieJournalSource {
     private var jours: [JourCalendaire: JourCycle] = [:]
     private var douleurs: [JourCalendaire: Int]
     private var entrees: [JourCalendaire: JourneeJournal] = [:]
@@ -44,6 +44,15 @@ final class CalendrierDemo: CycleSource, JournalSource, EntreesJournalSource {
     func supprimer(_ jour: JourCalendaire) throws { jours[jour] = nil }
     func douleursParJour() -> [JourCalendaire: Int] { douleurs }
     func entree(le jour: JourCalendaire) -> JourneeJournal? { entrees[jour] }
+    @discardableResult
+    func enregistrer(_ brouillon: BrouillonJournee, le jour: JourCalendaire, id: Int64?) throws -> Int64 {
+        let identifiant = id ?? (entrees.values.map(\.id).max() ?? 0) + 1
+        entrees[jour] = JourneeJournal(id: identifiant, jour: jour, general: brouillon.general, psychologique: brouillon.psychologique,
+                                       symptomes: brouillon.symptomes, contexte: brouillon.contexte, mesures: brouillon.mesures)
+        douleurs[jour] = brouillon.general.douleur
+        return identifiant
+    }
+
     func supprimerEntree(id: Int64) throws {
         guard let jour = entrees.first(where: { $0.value.id == id })?.key else { return }
         entrees[jour] = nil
