@@ -33,7 +33,7 @@ struct FemSanteApp: App {
 
     var body: some Scene {
         WindowGroup {
-            ContentView()
+            RacineView()
                 .environment(listeCourses)
                 .environment(acces)
                 .environment(session)
