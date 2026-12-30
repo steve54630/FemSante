@@ -16,6 +16,20 @@ enum PhaseCycle: CaseIterable {
     }
 }
 
+extension PhaseCycle {
+    /// Libelle affiche dans le detail d'un jour (`cycle_phase_*`, Android). Distinct de `libelleRecette` :
+    /// ici « Ovulation » et la phase indeterminee est nommee.
+    var libelleAffiche: String {
+        switch self {
+        case .menstruelle: "Menstruelle"
+        case .folliculaire: "Folliculaire"
+        case .ovulation: "Ovulation"
+        case .luteale: "Lutéale"
+        case .indeterminee: "Indéterminée"
+        }
+    }
+}
+
 extension Optional where Wrapped == PhaseCycle {
     var libelleRecette: String? { self?.libelleRecette }
 }

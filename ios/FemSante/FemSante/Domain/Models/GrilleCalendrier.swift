@@ -43,7 +43,7 @@ struct MoisCalendaire: Hashable, Comparable {
 
     func decaler(de mois: Int) -> MoisCalendaire { MoisCalendaire(annee: annee, mois: self.mois + mois) }
 
-    private static let noms = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet",
+    static let noms = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet",
                                "août", "septembre", "octobre", "novembre", "décembre"]
 
     /// « Mars 2024 » (`updateMonthTitle`, Android).
@@ -112,5 +112,16 @@ enum GrilleCalendrier {
                 )
             }
         }
+    }
+}
+
+extension JourCalendaire {
+    private static let nomsDesJours = ["lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"]
+
+    /// « Mercredi 30 décembre 2026 » (titre du detail d'un jour, `EEEE d MMMM yyyy`, Android).
+    var titreLong: String {
+        let c = composants
+        let nom = Self.nomsDesJours[indiceSemaine]
+        return "\(nom.prefix(1).uppercased())\(nom.dropFirst()) \(c.jour) \(MoisCalendaire.noms[c.mois - 1]) \(c.annee)"
     }
 }

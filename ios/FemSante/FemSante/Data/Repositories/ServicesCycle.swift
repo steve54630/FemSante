@@ -36,6 +36,9 @@ final class ServicesCycle {
     /// La base d'avant etait illisible (cle perdue) : une base neuve l'a remplacee.
     var baseReinitialisee: Bool { _ = base; return ouverture?.reinitialisee ?? false }
 
+    /// Comme Android, rien n'est ecrit sans compte connecte.
+    var peutEnregistrer: Bool { !(session.compte?.email ?? "").isEmpty }
+
     /// Le depot de cycle de la personne connectee, ou `nil` si la base est inaccessible.
     var cycle: CycleSource? {
         guard let base else { return nil }

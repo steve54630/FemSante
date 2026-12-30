@@ -1,9 +1,11 @@
 import SwiftUI
 
 /// Onglet Calendrier : grille du mois teintee selon la douleur du jour, regles reelles et prevues.
-/// Lecture seule pour l'instant : le detail d'un jour arrive a l'etape suivante.
+/// Toucher un jour ouvre son detail.
 struct CalendrierView: View {
     let viewModel: CalendrierViewModel
+    /// Ouvre le detail d'un jour du mois affiche.
+    var onOuvrirJour: (JourCalendaire) -> Void = { _ in }
 
     private let colonnes = Array(repeating: GridItem(.flexible(), spacing: 0), count: 7)
 
@@ -68,7 +70,11 @@ struct CalendrierView: View {
             LazyVGrid(columns: colonnes, spacing: 0) {
                 ForEach(viewModel.semaines.flatMap { $0 }) { caseJour in
                     CaseJourView(donnees: caseJour)
-                        .onTapGesture { if !caseJour.dansLeMois { withAnimation(.snappy) { viewModel.afficher(caseJour.jour) } } }
+                        .onTapGesture {
+                            if caseJour.dansLeMois { onOuvrirJour(caseJour.jour) }
+                            else { withAnimation(.snappy) { viewModel.afficher(caseJour.jour) } }
+                        }
+                        .accessibilityAddTraits(.isButton)
                 }
             }
         }

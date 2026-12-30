@@ -60,8 +60,6 @@ final class CalendrierViewModel {
         douleurs = journal?.douleursParJour() ?? [:]
         let reelles = cycle?.joursRegles() ?? []
         reglesReelles = reelles
-        // Un jour deja traite (confirme ou decoche) ne doit plus apparaitre comme prevu.
-        let saisis = cycle?.joursSaisis() ?? []
-        reglesPrevues = calcul.previsions(joursRegles: reelles, reglages: reglages.reglages(), horizon: 3).subtracting(saisis)
+        reglesPrevues = PrevisionsRegles.jours(cycle: cycle, reglages: reglages.reglages(), calcul: calcul)
     }
 }
