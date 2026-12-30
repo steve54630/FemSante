@@ -34,11 +34,25 @@ struct BrouillonJournee: Equatable {
         general.douleur = parZone.map(\.niveau).max() ?? 0
     }
 
+    /// Fixe (1 a 10) ou retire (0) l'intensite d'une zone, en gardant l'ordre de saisie (`setIntensity`, Android).
+    mutating func definirIntensite(zone: PainZone, niveau: Int) {
+        var liste = symptomes.douleurParZone
+        let index = liste.firstIndex { $0.zone.name == zone.name }
+        if (1...10).contains(niveau) {
+            if let index { liste[index].niveau = niveau } else { liste.append((zone, niveau)) }
+        } else if let index {
+            liste.remove(at: index)
+        }
+        definirDouleurParZone(liste)
+    }
+
+    func intensite(de zone: PainZone) -> Int { symptomes.douleurParZone.first { $0.zone.name == zone.name }?.niveau ?? 0 }
+
     /// Nausees, transit et notes. Constipation et diarrhee s'excluent (la constipation l'emporte) ; le type de Bristol
     /// n'est garde que s'il est coherent avec le choix, sinon « non renseigne » (`updateSymptomExtras`, Android).
     mutating func definirExtrasSymptomes(nausees: Bool, constipation: Bool, diarrhee: Bool, bristol: TypeBristol, notes: String?) {
         let seulementDiarrhee = diarrhee && !constipation
-        let propose = (constipation ? TypeBristol.constipation : []) + (seulementDiarrhee ? TypeBristol.diarrhee : [])
+        let propose = TypeBristol.types(constipation: constipation, diarrhee: seulementDiarrhee)
         symptomes.nausees = nausees
         symptomes.constipation = constipation
         symptomes.diarrhee = seulementDiarrhee

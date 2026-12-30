@@ -67,10 +67,7 @@ struct SaisieJourView: View {
         case .mesures: OngletMesures(mesures: $viewModel.brouillon.mesures)
         case .modeDeVie: OngletModeDeVie(brouillon: $viewModel.brouillon)
         case .moral: OngletMoral(brouillon: $viewModel.brouillon)
-        case .corps:
-            CarteSection(titre: viewModel.onglet.titre) {
-                Text("Cet onglet arrive à la prochaine étape.").font(Police.texte(15)).foregroundStyle(.secondary)
-            }
+        case .corps: OngletCorps(brouillon: $viewModel.brouillon)
         }
     }
 }

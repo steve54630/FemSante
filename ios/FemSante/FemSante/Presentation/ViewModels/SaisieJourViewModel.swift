@@ -1,5 +1,6 @@
 import Foundation
 import Observation
+import Shared
 
 /// Les quatre onglets de la saisie (`bottom_nav_calendar_add`, Android).
 enum OngletSaisie: CaseIterable, Hashable {
@@ -50,7 +51,13 @@ final class SaisieJourViewModel {
         self.peutEnregistrer = peutEnregistrer
         #if DEBUG
         // `-ongletSaisie mesures|modeDeVie|moral` : ouvre cet onglet (captures d'ecran).
+        // `-douleurDemo BASSIN:7,TETE:3` : pre-remplit la douleur par zone.
+        for paire in (UserDefaults.standard.string(forKey: "douleurDemo") ?? "").split(separator: ",") {
+            let p = paire.split(separator: ":")
+            if p.count == 2, let zone = PainZone.depuis(nom: String(p[0])), let n = Int(p[1]) { brouillon.definirIntensite(zone: zone, niveau: n) }
+        }
         switch UserDefaults.standard.string(forKey: "ongletSaisie") {
+        case "corps": onglet = .corps
         case "mesures": onglet = .mesures
         case "modeDeVie": onglet = .modeDeVie
         case "moral": onglet = .moral

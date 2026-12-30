@@ -49,6 +49,11 @@ enum TypeBristol: String, CaseIterable {
     static let constipation: [TypeBristol] = [.type1, .type2, .type3]
     static let diarrhee: [TypeBristol] = [.type5, .type6, .type7]
 
+    /// Types proposes selon le transit (`BristolType.typesFor`, Android) : aucun si ni l'un ni l'autre.
+    static func types(constipation: Bool, diarrhee: Bool) -> [TypeBristol] {
+        (constipation ? Self.constipation : []) + (diarrhee ? Self.diarrhee : [])
+    }
+
     /// Libelles valides par la dieteticienne (identiques a Android).
     var libelle: String? {
         switch self {

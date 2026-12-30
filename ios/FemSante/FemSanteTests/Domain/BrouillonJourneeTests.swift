@@ -95,4 +95,45 @@ final class BrouillonJourneeTests: XCTestCase {
         XCTAssertEqual(b.psychologique.humeur.name, "BONNE", "etat moral absent : « Bonne », comme `loadExistingData` d'Android")
         XCTAssertEqual(b.contexte.activite?.name, "REPOS")
     }
+
+    // MARK: - Intensite par zone
+
+    func testFixerPuisRetirerUneIntensite() {
+        var b = BrouillonJournee()
+        b.definirIntensite(zone: .bassin, niveau: 5)
+        XCTAssertEqual(b.intensite(de: .bassin), 5); XCTAssertEqual(b.general.douleur, 5)
+        b.definirIntensite(zone: .bassin, niveau: 8)
+        XCTAssertEqual(b.symptomes.douleurParZone.count, 1, "remplace, n'ajoute pas")
+        XCTAssertEqual(b.general.douleur, 8)
+        b.definirIntensite(zone: .bassin, niveau: 0)
+        XCTAssertEqual(b.intensite(de: .bassin), 0); XCTAssertEqual(b.general.douleur, 0)
+        XCTAssertTrue(b.symptomes.zones.isEmpty)
+    }
+
+    func testLOrdreDeSaisieEstConserveEtLeMaximumSuit() {
+        var b = BrouillonJournee()
+        b.definirIntensite(zone: .tete, niveau: 3)
+        b.definirIntensite(zone: .bassin, niveau: 9)
+        b.definirIntensite(zone: .seins, niveau: 4)
+        b.definirIntensite(zone: .tete, niveau: 6) // modifier ne deplace pas
+        XCTAssertEqual(b.symptomes.douleurParZone.map(\.zone.name), ["TETE", "BASSIN", "SEINS"])
+        XCTAssertEqual(b.general.douleur, 9)
+        b.definirIntensite(zone: .bassin, niveau: 0)
+        XCTAssertEqual(b.general.douleur, 6, "le maximum est recalcule")
+    }
+
+    func testUneIntensiteHorsBornesEstUnRetrait() {
+        var b = BrouillonJournee()
+        b.definirIntensite(zone: .tete, niveau: 4)
+        b.definirIntensite(zone: .tete, niveau: 11)
+        XCTAssertEqual(b.intensite(de: .tete), 0)
+        b.definirIntensite(zone: .tete, niveau: -2)
+        XCTAssertTrue(b.symptomes.douleurParZone.isEmpty)
+    }
+
+    func testTypesDeBristolSelonLeTransit() {
+        XCTAssertEqual(TypeBristol.types(constipation: false, diarrhee: false), [])
+        XCTAssertEqual(TypeBristol.types(constipation: true, diarrhee: false), [.type1, .type2, .type3])
+        XCTAssertEqual(TypeBristol.types(constipation: false, diarrhee: true), [.type5, .type6, .type7])
+    }
 }
