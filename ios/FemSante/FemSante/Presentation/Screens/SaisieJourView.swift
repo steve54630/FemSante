@@ -12,7 +12,7 @@ struct SaisieJourView: View {
                 contenu
                     .padding(Espacement.l)
             }
-            Bouton(titre: "Enregistrer les choix", style: .action, pleineLargeur: true) { viewModel.enregistrer() }
+            Bouton(titre: "Enregistrer les choix", style: .principal, pleineLargeur: true) { viewModel.enregistrer() }
                 .padding(Espacement.l)
         }
         .background(Color(.systemBackground)) // pas de vague d'accueil sur cet ecran

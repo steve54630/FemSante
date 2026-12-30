@@ -73,9 +73,9 @@ struct OngletMoral: View {
     private func boutonHeure(_ titre: String, _ choix: ChoixHeure) -> some View {
         Button { heureEnCours = choix } label: {
             Text(titre).font(Police.texte(16, gras: true)).frame(maxWidth: .infinity, minHeight: 48)
-                .overlay(RoundedRectangle(cornerRadius: 24).stroke(Color.bleuApp, lineWidth: 1))
+                .overlay(Capsule().stroke(Color.jauneApp, lineWidth: 1.5))
         }
-        .foregroundStyle(Color.bleuApp)
+        .foregroundStyle(Color.black) // contour jaune (`OutlinedButton`, colorPrimary), texte noir pour rester lisible
     }
 }
 

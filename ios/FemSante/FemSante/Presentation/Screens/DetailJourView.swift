@@ -61,7 +61,7 @@ struct DetailJourView: View {
                 VStack(alignment: .leading, spacing: Espacement.s) {
                     Text(viewModel.messageSansSuivi).font(Police.texte(16, gras: true))
                     Text("Aucune donnée enregistrée pour cette journée.").font(Police.texte(15)).foregroundStyle(.secondary)
-                    Bouton(titre: "Ajouter un suivi", style: .action, icone: "plus", action: onAjouter)
+                    Bouton(titre: "Ajouter un suivi", style: .principal, icone: "plus", action: onAjouter)
                 }
             }
         }
