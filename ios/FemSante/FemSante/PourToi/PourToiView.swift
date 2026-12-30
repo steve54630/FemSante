@@ -14,6 +14,8 @@ struct PourToiView: View {
             VStack(alignment: .leading, spacing: Espacement.s) {
                 Text("Pour toi")
                     .font(Police.titre())
+                    .multilineTextAlignment(.center)
+                    .frame(maxWidth: .infinity, minHeight: 48)
                     .accessibilityAddTraits(.isHeader)
 
                 if etat.chargement {
@@ -56,25 +58,6 @@ private struct Carte<Contenu: View>: View {
     }
 }
 
-private struct BoutonAction: View {
-    let titre: String
-    var icone: String?
-    let action: () -> Void
-
-    var body: some View {
-        Button(action: action) {
-            HStack(spacing: 6) {
-                if let icone { Image(systemName: icone) }
-                Text(titre).font(Police.texte(16, gras: true))
-            }
-            .padding(.horizontal, 20)
-            .frame(minHeight: 48) // cible tactile >= 48
-            .background(Color.jauneApp, in: Capsule())
-            .foregroundStyle(.black)
-        }
-    }
-}
-
 private struct GesteDuJourCarte: View {
     let recommandation: Recommandation
     let ouvrir: () -> Void
@@ -89,7 +72,7 @@ private struct GesteDuJourCarte: View {
                     Text("Aujourd'hui, tu pourrais essayer :").font(Police.texte(14))
                     Text(recommandation.titre).font(Police.texte(18, gras: true))
                 }
-                BoutonAction(titre: "Découvrir", icone: "play.fill", action: ouvrir)
+                Bouton(titre: "Découvrir", style: .action, icone: "play.fill", action: ouvrir)
                     .padding(.top, Espacement.xs)
                     .accessibilityLabel("Découvrir \(recommandation.titre)")
             }
@@ -105,7 +88,7 @@ private struct BandeauIncitatif: View {
             Text("Pour des recommandations plus personnalisées, renseigne ton ressenti du jour dans ton journal.")
                 .font(Police.texte(13))
                 .frame(maxWidth: .infinity, alignment: .leading)
-            BoutonAction(titre: "Remplir mon journal", action: action)
+            Bouton(titre: "Remplir mon journal", action: action)
         }
         .padding(Espacement.m)
         .background(Color(.systemBackground), in: RoundedRectangle(cornerRadius: 12))

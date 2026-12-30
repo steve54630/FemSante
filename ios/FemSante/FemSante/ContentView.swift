@@ -34,7 +34,17 @@ enum Onglet: String, CaseIterable, Identifiable {
 /// barre d'onglets est une capsule en verre qui ignore la couleur de fond, et du blanc dessus serait
 /// illisible. On garde la barre systeme et on teinte l'onglet actif en `blue_app`.
 struct ContentView: View {
-    @State private var ongletActif: Onglet = .pourToi
+    @State private var ongletActif: Onglet
+
+    init() {
+        #if DEBUG
+        // Pratique pour verifier un onglet sans cliquer : lancer avec `-ongletInitial decouvrir`.
+        let demande = UserDefaults.standard.string(forKey: "ongletInitial").flatMap(Onglet.init(rawValue:))
+        _ongletActif = State(initialValue: demande ?? .pourToi)
+        #else
+        _ongletActif = State(initialValue: .pourToi)
+        #endif
+    }
 
     var body: some View {
         TabView(selection: $ongletActif) {
@@ -51,7 +61,8 @@ struct ContentView: View {
     private func contenu(de onglet: Onglet) -> some View {
         switch onglet {
         case .pourToi: PourToiEcran()
-        case .decouvrir, .calendrier, .compte: EcranAVenir(titre: onglet.titre)
+        case .decouvrir: DecouvrirView()
+        case .calendrier, .compte: EcranAVenir(titre: onglet.titre)
         }
     }
 
