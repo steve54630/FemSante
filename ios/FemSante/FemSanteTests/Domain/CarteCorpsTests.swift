@@ -28,9 +28,12 @@ final class CarteCorpsTests: XCTestCase {
     }
 
     func testUneZoneDuDosNEstPasTouchableDeFaceEtInversement() {
-        XCTAssertNil(CarteCorps.zone(enX: 140, y: 184, dos: false), "les lombaires sont au dos")
-        XCTAssertNil(CarteCorps.zone(enX: 140, y: 116, dos: true), "les seins sont de face")
-        XCTAssertEqual(CarteCorps.zone(enX: 140, y: 184, dos: true)?.name, "LOMBAIRES")
+        // (165, 190) est dans les lombaires (dos) mais dans aucune zone de face : les zones se recouvrent d'un cote a l'autre.
+        XCTAssertEqual(CarteCorps.zone(enX: 165, y: 190, dos: true)?.name, "LOMBAIRES")
+        XCTAssertNil(CarteCorps.zone(enX: 165, y: 190, dos: false), "les lombaires sont au dos")
+        // La tete est de face seulement.
+        XCTAssertEqual(CarteCorps.zone(enX: 140, y: 52, dos: false)?.name, "TETE")
+        XCTAssertNil(CarteCorps.zone(enX: 140, y: 52, dos: true), "pas de zone de tete au dos")
     }
 
     func testLesBrasEtLesCuissesOntUneCibleElargie() {
