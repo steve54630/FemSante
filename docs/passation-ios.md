@@ -125,11 +125,48 @@ Première version réduite possible si les délais l'imposent : journal, cycle, 
 - Reportés car risqués : déplacer `pain_zone`, changer le type de `user_id`, gérer les fuseaux dans
   les dates. Ne pas fusionner les tables liées à une journée.
 
-## 10. Estimation
+## 10. Estimation (recalculée le 2026-12-30)
 
-Environ **8 à 12 semaines à 7 h par jour** (280 à 420 heures avec le Mac), en tandem. C'est un
-jugement, pas une mesure : aucun écran iOS n'existe encore. Achats intégrés et publication non
-comptés. L'appli Android compte environ 39 classes d'écran (activités et fragments).
+**Pourquoi la refaire.** La première estimation (8 à 12 semaines à 7 h par jour, 280 à 420 h) datait d'avant tout écran iOS et
+demandait elle-même d'être recalculée après le socle et trois écrans de difficultés différentes. C'est fait : le socle,
+la base chiffrée, le calcul du cycle partagé, trois écrans difficiles (Calendrier, Saisie, Récap) et Pour toi sont terminés.
+
+**Ce qui est mesuré.** Les 29 et 30 décembre 2026 : 72 commits, de zéro écran à une appli de 4 onglets avec base chiffrée,
+journal, calendrier, évolution, récap PDF, Pour toi et les modules Alimentation / Corps / Tête / Boîte à outils.
+Les écrans Android sont ~36 classes ; ~30 ont leur équivalent iOS (non branchés pour certains, voir plus bas).
+Je ne dispose pas d'un nombre d'heures : le rythme est compté en commits et en écrans, pas en heures.
+
+**Reste à faire côté code** (taille : S = une demi-journée, M = une journée) :
+
+| Lot | Taille | Remarque |
+|---|---|---|
+| Suppression de compte | S | `ServicesCycle.toutEffacer()` et l'API existent ; exigé par Apple |
+| Inscription gratuite, mot de passe oublié | M | à copier d'Android (`CreateFragment`, `ForgottenActivity`), appels API déjà documentés |
+| Écrans légaux et documents (`DocFragment`) | S | textes, aucune logique |
+| Onboarding | S | |
+| Préférences (`PreferencesActivity`) | S | réglages déjà en partie dans `ReglagesCycleView` |
+| Brancher les écrans encore en démo (Découvrir, Compte, médias en streaming réel) | M à 2 j | dépend de l'API ; à vérifier un par un |
+| Tests restants, indépendance au bundle, relecture d'accessibilité | M | |
+| Finitions visuelles demandées par Audrey | variable | aucune estimation sérieuse possible |
+
+Total code estimé : **environ 5 à 8 jours de travail**, contre 8 à 12 semaines au départ. C'est un jugement fondé sur le rythme
+des deux derniers jours, qui avait un socle à construire et des décisions déjà prises ; il peut ralentir sur les écrans
+reliés à l'API, que l'on n'a pas encore tous touchés.
+
+**Ce qui n'est pas du code et peut décider de la date (non estimé en jours de dev) :**
+- **Achats intégrés Apple** : décision produit (Apple impose son système pour un contenu numérique), puis intégration
+  (StoreKit) et validation côté serveur. Aucune estimation tant que la décision n'est pas prise (§9).
+- **Publication App Store** : fiche (captures, description, confidentialité), revue Apple (délai et rejets possibles,
+  surtout pour une appli de santé et un abonnement), TestFlight.
+- **SQLCipher** : choix RC ou stable et mentions de licence avant la publication.
+- **Test sur un vrai iPhone** : non fait (pas d'appareil). Touchers réels, partage, performance, lecture audio et vidéo en
+  conditions réelles : le simulateur ne couvre pas tout.
+- **Android** : les étapes de la section 12 sont indépendantes de la sortie iOS.
+
+**Première version réduite** (journal, cycle, calendrier, Pour toi, récap) : **déjà utilisable pour un TestFlight interne**
+une fois la suppression de compte faite (exigée à la publication). C'est la voie la plus rapide vers un retour réel.
+
+**Prochaine révision :** après la suppression de compte, l'inscription et le premier branchement complet à l'API.
 
 ## 11. Reste à finir côté Android (version 1.6)
 
