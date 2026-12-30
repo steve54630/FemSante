@@ -50,9 +50,9 @@ private extension StatutFodmap {
     /// Tons pastel deja valides (calendrier) : `day_good`, `day_medium`, `day_bad`.
     var couleur: Color {
         switch self {
-        case .pauvre: Color(hex: 0xC8E6C9)
+        case .pauvre: Color.jourBon
         case .modere: Color.jourMoyen
-        case .riche: Color(hex: 0xF5C2C2)
+        case .riche: Color.jourMauvais
         }
     }
 }

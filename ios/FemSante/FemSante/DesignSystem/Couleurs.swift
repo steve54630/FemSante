@@ -14,6 +14,11 @@ extension Color {
 
     /// `day_medium` : fond des photos de recettes, conseil nutritionnel.
     static let jourMoyen = Color(hex: 0xFFE3A3)
+    /// `day_good` et `day_bad` : les autres pastels du calendrier, repris pour les themes et les statuts.
+    static let jourBon = Color(hex: 0xC8E6C9)
+    static let jourMauvais = Color(hex: 0xF5C2C2)
+    /// `blue_soft`.
+    static let bleuDoux = Color(hex: 0xCDEBF4)
     /// `recipe_text_body` / `recipe_text_note` : texte et notes d'une fiche recette.
     static let texteRecette = Color(hex: 0x333333)
     static let noteRecette = Color(hex: 0x8A8A8A)
