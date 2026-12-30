@@ -13,6 +13,9 @@ final class LecteurMedia {
     /// Largeur / hauteur reelles de la video, connues au premier rendu (cadre sans bandes noires).
     private(set) var ratio: CGFloat?
     private(set) var enLecture = false
+    /// Vrai pendant que le lecteur systeme est en plein ecran : il se presente par-dessus notre vue,
+    /// qui recoit alors un `onDisappear` qu'il ne faut surtout pas prendre pour une sortie de l'ecran.
+    var pleinEcran = false
     private(set) var temps: Double = 0
     private(set) var duree: Double = 0
 
@@ -65,6 +68,10 @@ final class LecteurMedia {
                 Task { @MainActor in self?.player.seek(to: .zero); self?.player.pause() }
             },
         ]
+        #if DEBUG
+        // `-sansSon YES` : essais sur le simulateur sans bruit.
+        player.isMuted = UserDefaults.standard.bool(forKey: "sansSon")
+        #endif
         player.replaceCurrentItem(with: item)
         player.play()
         if ecranVerrouille { configurerEcranVerrouille(titre: titre) }

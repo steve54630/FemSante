@@ -11,7 +11,7 @@ struct LecteurVideoView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: Espacement.l) {
             Text(titre).font(Police.texte(22, gras: true, relativeTo: .title2)).accessibilityAddTraits(.isHeader)
-            VuePlayer(player: lecteur.player)
+            VuePlayer(lecteur: lecteur)
                 .aspectRatio(lecteur.ratio ?? 16.0 / 9.0, contentMode: .fit)
                 .clipShape(RoundedRectangle(cornerRadius: 8))
                 .background(Color.black.clipShape(RoundedRectangle(cornerRadius: 8)))

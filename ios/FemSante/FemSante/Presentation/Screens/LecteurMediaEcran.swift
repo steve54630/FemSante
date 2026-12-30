@@ -53,8 +53,9 @@ struct LecteurMediaEcran: View {
         .onChange(of: enregistrement.estEnregistre) { _, actif in if actif { lecteur.pause() } }
         // Comme Android (`onPause`) : une video se met en pause quand on quitte l'appli. L'audio, lui,
         // continue en arriere-plan (demande UX : ecouter les meditations ecran verrouille).
-        .onChange(of: phase) { _, nouvelle in if nouvelle != .active && contenu.type == .video { lecteur.pause() } }
-        .onDisappear { lecteur.arreter() }
+        .onChange(of: phase) { _, nouvelle in if nouvelle == .background && contenu.type == .video { lecteur.pause() } }
+        // Le plein ecran du lecteur systeme fait aussi disparaitre cette vue : on ne coupe pas le flux dans ce cas.
+        .onDisappear { if !lecteur.pleinEcran { lecteur.arreter() } }
         .sheet(isPresented: $pdfOuvert) {
             NavigationStack {
                 LecteurPdfView(titre: contenu.titre, url: urlPdf)
