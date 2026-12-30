@@ -12,6 +12,12 @@ extension Color {
     /// `blue_app` : contour du bandeau incitatif.
     static let bleuApp = Color(hex: 0x0085AC)
 
+    /// `day_medium` : fond des photos de recettes, conseil nutritionnel.
+    static let jourMoyen = Color(hex: 0xFFE3A3)
+    /// `recipe_text_body` / `recipe_text_note` : texte et notes d'une fiche recette.
+    static let texteRecette = Color(hex: 0x333333)
+    static let noteRecette = Color(hex: 0x8A8A8A)
+
     init(hex: UInt32) {
         self.init(
             red: Double((hex >> 16) & 0xFF) / 255,

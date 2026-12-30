@@ -9,6 +9,8 @@ struct Bouton: View {
     let titre: String
     var style: Style = .principal
     var icone: String?
+    /// `match_parent` cote Android (ex. « Ajouter a ma liste »).
+    var pleineLargeur = false
     let action: () -> Void
 
     var body: some View {
@@ -18,7 +20,7 @@ struct Bouton: View {
                 Text(titre).font(Police.texte(16, gras: true))
             }
             .padding(.horizontal, 24)
-            .frame(minHeight: 40) // hauteur visuelle Material ; la zone tactile fait 48 (padding ci-dessous)
+            .frame(maxWidth: pleineLargeur ? .infinity : nil, minHeight: 40) // hauteur visuelle Material ; la zone tactile fait 48 (padding ci-dessous)
             .foregroundStyle(style == .principal ? Color.black : Color.white)
             .background(fond)
             .padding(.vertical, 4)
