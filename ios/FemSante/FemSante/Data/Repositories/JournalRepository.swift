@@ -3,7 +3,7 @@ import Shared
 
 /// Lecture du journal (`daily_entry` et ses 5 tables d'etat) : la douleur du jour, qui teinte la grille, et le
 /// resume d'une journee. La saisie viendra a l'etape suivante.
-final class JournalRepository: JournalSource, EntreesJournalSource {
+final class JournalRepository: JournalSource, EntreesJournalSource, SaisieJournalSource {
     private let base: BaseChiffree
     private let utilisateur: () -> String
     private let calendrier: Calendar
@@ -50,6 +50,62 @@ final class JournalRepository: JournalSource, EntreesJournalSource {
 
     func supprimerEntree(id: Int64) throws {
         try base.modifier("DELETE FROM daily_entry WHERE user_id = ? AND id = ?", [.texte(utilisateur()), .entier(id)])
+    }
+
+    // MARK: - Ecriture
+
+    @discardableResult
+    func enregistrer(_ brouillon: BrouillonJournee, le jour: JourCalendaire, id: Int64?) throws -> Int64 {
+        let utilisatrice = utilisateur()
+        return try base.transaction {
+            let identifiant: Int64
+            if let id {
+                // Modification : la journee doit exister et etre a elle (Android ignore le cas en silence, ici c'est une erreur).
+                guard try !base.lignes("SELECT id FROM daily_entry WHERE user_id = ? AND id = ?", [.texte(utilisatrice), .entier(id)]).isEmpty else {
+                    throw ErreurBase.requete("journée introuvable")
+                }
+                identifiant = id
+            } else {
+                // Creation : une journee deja saisie ce jour-la est remplacee avec ses etats (REPLACE, Android).
+                let millis = jour.millisMinuitLocal(calendrier: calendrier)
+                try base.modifier("DELETE FROM daily_entry WHERE user_id = ? AND date = ?", [.texte(utilisatrice), .entier(millis)])
+                try base.modifier("INSERT INTO daily_entry (user_id, date) VALUES (?, ?)", [.texte(utilisatrice), .entier(millis)])
+                identifiant = base.derniereLigneInseree
+            }
+            try ecrireEtats(brouillon, entree: identifiant)
+            return identifiant
+        }
+    }
+
+    /// Les cinq etats sont **toujours** ecrits, meme ceux qu'on n'a pas touches (comme Android) : l'index unique sur
+    /// `entry_id` fait que `INSERT OR REPLACE` ecrase la ligne existante.
+    private func ecrireEtats(_ b: BrouillonJournee, entree id: Int64) throws {
+        func texte(_ valeur: String?) -> ValeurSQL { valeur.map(ValeurSQL.texte) ?? .nul }
+        func entier(_ valeur: Int?) -> ValeurSQL { valeur.map { .entier(Int64($0)) } ?? .nul }
+        func reel(_ valeur: Double?) -> ValeurSQL { valeur.map(ValeurSQL.reel) ?? .nul }
+        let e = ValeurSQL.entier(id)
+
+        try base.modifier("INSERT OR REPLACE INTO general_state (entry_id, is_tired, pain_level, bed_time, wake_time) VALUES (?, ?, ?, ?, ?)",
+                          [e, ValeurSQL(b.general.estFatiguee), .entier(Int64(b.general.douleur)), entier(b.general.coucherMinutes), entier(b.general.leverMinutes)])
+        try base.modifier("""
+            INSERT OR REPLACE INTO psychological_state (day_quality, entry_id, causes, autres, is_emotionally_difficult_day, gratitude)
+            VALUES (?, ?, ?, ?, 0, ?)
+            """, [.texte(b.psychologique.humeur.name), e, .texte(b.psychologique.causes.map(\.name).joined(separator: ",")),
+                  texte(b.psychologique.autres), texte(b.psychologique.gratitude)])
+        try base.modifier("""
+            INSERT OR REPLACE INTO symptom_state (entry_id, pain_zone, nausea, others, has_constipation, has_diarrhea, bristol_type, pain_by_zone)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+            """, [e, .texte(b.symptomes.zones.map(\.name).joined(separator: ",")), ValeurSQL(b.symptomes.nausees), texte(b.symptomes.autres),
+                  ValeurSQL(b.symptomes.constipation), ValeurSQL(b.symptomes.diarrhee), .texte(b.symptomes.bristol.rawValue),
+                  .texte(b.symptomes.douleurParZone.map { "\($0.zone.name):\($0.niveau)" }.joined(separator: ","))])
+        try base.modifier("""
+            INSERT OR REPLACE INTO context_state (entry_id, physical_activity, activity_detail, medecine_taken, medication_list, diet_morning, diet_noon, diet_evening)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+            """, [e, texte(b.contexte.activite?.name), texte(b.contexte.detailActivite), ValeurSQL(b.contexte.medicamentPris),
+                  texte(b.contexte.medicaments), texte(b.contexte.repasMatin), texte(b.contexte.repasMidi), texte(b.contexte.repasSoir)])
+        try base.modifier("INSERT OR REPLACE INTO body_measurement (entry_id, weight, waist, hips, thighs, chest, arms) VALUES (?, ?, ?, ?, ?, ?, ?)",
+                          [e, reel(b.mesures.poidsKg), reel(b.mesures.tailleCm), reel(b.mesures.hanchesCm), reel(b.mesures.cuissesCm),
+                           reel(b.mesures.poitrineCm), reel(b.mesures.brasCm)])
     }
 
     // MARK: - Lignes SQL -> modeles. Lecture tolerante : une valeur inconnue (enum renomme) est ignoree, sans planter.

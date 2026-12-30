@@ -40,3 +40,11 @@ protocol EntreesJournalSource {
     /// Supprime la journee et, en cascade, tous ses etats.
     func supprimerEntree(id: Int64) throws
 }
+
+/// Ecriture d'une journee du journal (`DailyRepository.saveCompleteEntry` / `updateCompleteEntry`, Android).
+protocol SaisieJournalSource {
+    /// Cree la journee (ou remplace celle du meme jour) si `id` est `nil`, sinon met a jour la journee `id`. Tout ou
+    /// rien : une erreur n'ecrit rien. Renvoie l'identifiant de la journee.
+    @discardableResult
+    func enregistrer(_ brouillon: BrouillonJournee, le jour: JourCalendaire, id: Int64?) throws -> Int64
+}
