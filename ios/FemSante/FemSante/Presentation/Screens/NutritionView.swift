@@ -34,7 +34,7 @@ struct NutritionView: View {
         case .recettes: RecettesEcran()
         case .liste:
             ListeCoursesEcran(liste: liste, recettes: RecettesRepository.partage) { onglet = .recettes }
-        case .ressources: EcranAVenir(titre: cible.titre)
+        case .ressources: RessourcesEcran()
         }
     }
 
