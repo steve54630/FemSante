@@ -1,13 +1,16 @@
 #if DEBUG
 import SwiftUI
 
-/// Interrupteur « Acces premium » du menu de demonstration (DEBUG seulement), partage par les ecrans.
+/// Surcharge de l'acces premium (DEBUG seulement), partagee par les ecrans : « Reel » suit le compte
+/// connecte, les deux autres forcent le resultat pour voir les cadenas ou le contenu.
 struct ToggleAccesDemo: View {
     @Environment(AccesContenuStore.self) private var acces
 
     var body: some View {
         @Bindable var acces = acces
-        Toggle("Accès premium", isOn: $acces.aAcces)
+        Picker("Accès premium", selection: $acces.surcharge) {
+            ForEach(AccesContenuStore.Surcharge.allCases) { Text($0.rawValue).tag($0) }
+        }
     }
 }
 #endif

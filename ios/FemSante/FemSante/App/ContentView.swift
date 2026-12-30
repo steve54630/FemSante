@@ -36,7 +36,8 @@ struct ContentView: View {
         switch onglet {
         case .pourToi: PourToiEcran()
         case .decouvrir: DecouvrirView()
-        case .calendrier, .compte: EcranAVenir(titre: onglet.titre)
+        case .calendrier: EcranAVenir(titre: onglet.titre)
+        case .compte: CompteEcran()
         }
     }
 
