@@ -1,5 +1,4 @@
 import Foundation
-import Shared
 
 enum ErreurCatalogue: Error, Equatable {
     /// Le JSON n'est pas une liste valide.

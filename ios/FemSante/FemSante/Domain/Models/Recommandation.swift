@@ -1,4 +1,3 @@
-import Shared
 
 /// Un contenu recommande. Equivalent iOS de `Recommendation` (module `:shared`).
 struct Recommandation: Equatable, Identifiable {

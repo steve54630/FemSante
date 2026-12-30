@@ -1,4 +1,3 @@
-import Shared
 
 /// Type de contenu, cote Swift (les vues ne voient jamais de type Kotlin).
 enum TypeContenu: String {
