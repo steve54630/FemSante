@@ -5,8 +5,11 @@ import os
 /// Cle de chiffrement de la base : 32 octets aleatoires, gardes dans le Trousseau.
 /// `ThisDeviceOnly` : ni synchronisee par iCloud, ni transferee vers un autre appareil.
 struct TrousseauCleBase {
-    private let service = "fr.femsante.app.base"
+    private let service: String
     private let compte = "cle"
+
+    /// `service` ne change qu'en test, pour ne pas toucher a la vraie cle de l'appli.
+    init(service: String = "fr.femsante.app.base") { self.service = service }
 
     private var requeteBase: [String: Any] {
         [kSecClass as String: kSecClassGenericPassword, kSecAttrService as String: service, kSecAttrAccount as String: compte]

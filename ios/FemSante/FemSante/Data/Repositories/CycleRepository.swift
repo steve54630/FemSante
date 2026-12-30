@@ -57,8 +57,11 @@ final class CycleRepository: CycleSource {
 /// Reglages du suivi de cycle (profil, durees) : dans le Trousseau, chiffres par le systeme, comme
 /// `EncryptedSharedPreferences` cote Android. Jamais dans `UserDefaults` (donnee de sante).
 struct TrousseauReglagesCycle: ReglagesCycleSource {
-    private let service = "fr.femsante.app.reglages-cycle"
+    private let service: String
     private let compte = "reglages"
+
+    /// `service` ne change qu'en test, pour ne pas toucher aux vrais reglages.
+    init(service: String = "fr.femsante.app.reglages-cycle") { self.service = service }
 
     private var requeteBase: [String: Any] {
         [kSecClass as String: kSecClassGenericPassword, kSecAttrService as String: service, kSecAttrAccount as String: compte]
