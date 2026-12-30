@@ -7,9 +7,15 @@ struct LecteurPdfView: View {
     let titre: String
     let url: URL?
 
+    @State private var enregistrement = EtatEnregistrementEcran()
+
     var body: some View {
         Group {
-            if let url {
+            if enregistrement.estEnregistre {
+                // Equivalent iOS de FLAG_SECURE : on ne peut pas bloquer une capture fixe, seulement masquer
+                // le document pendant un enregistrement ou une recopie de l'ecran.
+                message("Le document est masqué pendant l'enregistrement de l'écran.")
+            } else if let url {
                 if let document = PDFDocument(url: url) {
                     VuePdf(document: document).ignoresSafeArea(edges: .bottom)
                 } else {
@@ -25,6 +31,6 @@ struct LecteurPdfView: View {
     }
 
     private func message(_ texte: String) -> some View {
-        Text(texte).font(Police.texte(16)).foregroundStyle(.secondary).padding(32)
+        Text(texte).font(Police.texte(16)).foregroundStyle(.secondary).multilineTextAlignment(.center).padding(32)
     }
 }
