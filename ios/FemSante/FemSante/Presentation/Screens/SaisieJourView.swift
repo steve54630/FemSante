@@ -7,11 +7,13 @@ struct SaisieJourView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            onglets
             ScrollView {
                 contenu
                     .padding(Espacement.l)
             }
+            // Barre d'onglets en bas, au-dessus du bouton, comme `bottom_nav_calendar_add` d'Android.
+            onglets
+                .background(Color(.systemBackground).shadow(.drop(color: .black.opacity(0.08), radius: 6, y: -2)))
             Bouton(titre: "Enregistrer les choix", style: .principal, pleineLargeur: true) { viewModel.enregistrer() }
                 .padding(Espacement.l)
         }
