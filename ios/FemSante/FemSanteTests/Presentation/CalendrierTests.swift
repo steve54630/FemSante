@@ -48,8 +48,9 @@ final class CalendrierTests: XCTestCase {
     func testLaGrilleOccupeLesLignesNecessaires() {
         XCTAssertEqual(grille(MoisCalendaire(annee: 2024, mois: 1)).count, 5, "janvier 2024 : du lundi 1er au mercredi 31")
         XCTAssertEqual(grille(MoisCalendaire(annee: 2021, mois: 2)).count, 4, "fevrier 2021 : 28 jours, du lundi 1er au dimanche 28")
-        XCTAssertEqual(grille(MoisCalendaire(annee: 2024, mois: 6)).count, 6, "juin 2024 commence un samedi")
-        for ligne in grille(MoisCalendaire(annee: 2024, mois: 6)) { XCTAssertEqual(ligne.count, 7) }
+        XCTAssertEqual(grille(MoisCalendaire(annee: 2024, mois: 6)).count, 5, "juin 2024 : du samedi 1er au dimanche 30")
+        XCTAssertEqual(grille(MoisCalendaire(annee: 2024, mois: 9)).count, 6, "septembre 2024 commence un dimanche")
+        for ligne in grille(MoisCalendaire(annee: 2024, mois: 9)) { XCTAssertEqual(ligne.count, 7) }
     }
 
     func testLaPremiereLigneCommenceLeLundiEtLesJoursVoisinsSontNeutres() {
@@ -63,7 +64,7 @@ final class CalendrierTests: XCTestCase {
         XCTAssertFalse(semaines[0][3].reglesReelles)
         XCTAssertEqual(semaines[0][5].jour, jour("2024-06-01"))
         XCTAssertTrue(semaines[0][5].dansLeMois)
-        XCTAssertEqual(semaines.last?.last?.jour, jour("2024-07-07"))
+        XCTAssertEqual(semaines.last?.last?.jour, jour("2024-06-30"), "juin finit un dimanche : aucun jour de juillet")
     }
 
     func testLesMarqueursEtLaTeinteSontPosesSurLesBonsJours() {
