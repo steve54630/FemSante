@@ -41,6 +41,12 @@ protocol EntreesJournalSource {
     func supprimerEntree(id: Int64) throws
 }
 
+/// Lecture du journal et du cycle sur une periode, pour le recap medical
+/// (`getEntriesBetween` et `getCycleDaysBetween`, Android). Bornes incluses.
+protocol RecapSource {
+    func donnees(du debut: JourCalendaire, au fin: JourCalendaire) -> DonneesRecap
+}
+
 /// Historique des mesures (`DailyRepository.getMeasurementHistory`, Android), du plus ancien au plus recent.
 protocol HistoriqueMesuresSource {
     func historiqueMesures() -> [MesuresDuJour]

@@ -52,6 +52,17 @@ final class JournalRepository: JournalSource, EntreesJournalSource, SaisieJourna
         try base.modifier("DELETE FROM daily_entry WHERE user_id = ? AND id = ?", [.texte(utilisateur()), .entier(id)])
     }
 
+    // MARK: - Recap medical
+
+    /// Les journees completes entre deux jours (bornes incluses), de la plus ancienne a la plus recente.
+    func journees(du debut: JourCalendaire, au fin: JourCalendaire) -> [JourneeJournal] {
+        let lignes = (try? base.lignes("SELECT date FROM daily_entry WHERE user_id = ? AND date BETWEEN ? AND ? ORDER BY date ASC",
+                                       [.texte(utilisateur()), .entier(debut.millisMinuitLocal(calendrier: calendrier)),
+                                        .entier(fin.millisMinuitLocal(calendrier: calendrier))])) ?? []
+        return lignes.compactMap { $0["date"]?.entier }
+            .compactMap { entree(le: JourCalendaire(millisMinuitLocal: $0, calendrier: calendrier)) }
+    }
+
     // MARK: - Historique des mesures
 
     func historiqueMesures() -> [MesuresDuJour] {

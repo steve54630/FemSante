@@ -23,6 +23,7 @@ Ce qui suit Android **sans effort**, ce qui demande une action, et le test qui l
 |---|---|
 | un catalogue JSON (`assets/*.json`) | rien : la build les copie |
 | le moteur de recommandation ou le **calcul du cycle** (`:shared`) | rien : iOS appelle le meme code Kotlin |
+| le **recap medical** (agregation, libelles, nombres, dates : `appli/shared/.../data/report/`) | rien : iOS appelle le meme code Kotlin (`RecapMedicalKotlin`). Seul le dessin du PDF est a faire des deux cotes (`GenerateurPdfRecap`) |
 | une **regle du cycle** | mets a jour `appli/shared/testdata/cycle_cases.json` : il est lu par `:shared:jvmTest` (Android) **et** par `CycleTests` (iOS) |
 | le **schema Room** (nouvelle version exportee dans `appli/app/schemas/`) | `CycleTests.testLeSchemaIOSCorrespondAuSchemaExporteParAndroid` echoue : ajoute une migration dans `Data/Database/MigrationsBase.swift`, puis mets `versionAndroidSuivie` a jour |
 | un ecran | a porter en SwiftUI (non partageable) |

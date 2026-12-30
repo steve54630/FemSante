@@ -6,6 +6,8 @@ struct CalendrierView: View {
     let viewModel: CalendrierViewModel
     /// Ouvre le detail d'un jour du mois affiche.
     var onOuvrirJour: (JourCalendaire) -> Void = { _ in }
+    /// Ouvre « Recap pour mon medecin » (PDF).
+    var onOuvrirRecap: () -> Void = {}
     /// Ouvre « Mon evolution » (courbes des mesures).
     var onOuvrirEvolution: () -> Void = {}
 
@@ -20,13 +22,8 @@ struct CalendrierView: View {
                 enTeteDuMois
                 grille
                 legende
-                Button(action: onOuvrirEvolution) {
-                    Label("Mon évolution", systemImage: "ruler").font(Police.texte(16, gras: true))
-                        .frame(maxWidth: .infinity, minHeight: 48)
-                        .foregroundStyle(.black)
-                        .background(Color.jauneDoux, in: Capsule())
-                }
-                .buttonStyle(.plain)
+                boutonTonal("Récap pour mon médecin", "doc.text", action: onOuvrirRecap)
+                boutonTonal("Mon évolution", "ruler", action: onOuvrirEvolution)
             }
             .padding(.horizontal, Espacement.l)
             .padding(.bottom, Espacement.l)
@@ -39,6 +36,17 @@ struct CalendrierView: View {
                 if geste.translation.width < 0 { viewModel.moisSuivant() } else { viewModel.moisPrecedent() }
             }
         })
+    }
+
+    /// Bouton « tonal » d'Android (`Widget.Material3.Button.TonalButton`) : pilule jaune doux, texte noir.
+    private func boutonTonal(_ titre: String, _ icone: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Label(titre, systemImage: icone).font(Police.texte(16, gras: true))
+                .frame(maxWidth: .infinity, minHeight: 48)
+                .foregroundStyle(.black)
+                .background(Color.jauneDoux, in: Capsule())
+        }
+        .buttonStyle(.plain)
     }
 
     private var enTeteDuMois: some View {

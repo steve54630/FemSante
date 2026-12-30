@@ -30,6 +30,10 @@ The UI language is **French**. The visual identity is a warm "soleil / joie" (su
 - **Kotlin Multiplatform**: the `:shared` module holds logic meant to be shared with a future iOS
   app (SwiftUI UI, Android UI unchanged). Targets `android` + `jvm` for now; iOS targets are to be
   added from a Mac.
+- **Shared code (`:shared`) today**: the recommendation engine, the cycle (`CyclePhaseCalculator`,
+  `CyclePeriodForecaster`) and the **medical report** (see "Shared medical report" below). The iOS app
+  (`ios/`) already consumes them; the Android app has not yet been switched to the cycle and report copies
+  (migration to do on Windows, see below).
 - **Temporary build overrides** (remove when moving to AGP 9): R8 9.1.31 (root `build.gradle`,
   Kotlin 2.4 needs R8 9.1.29+) and `kotlin-metadata-jvm` 2.4.20 forced in `app/build.gradle` (Hilt
   2.57 cannot read Kotlin 2.4 metadata). Release lint warns about newer Kotlin metadata (non
@@ -113,6 +117,38 @@ viewers), `di/`.
 - **Versioning**: bump `versionCode`/`versionName` in `appli/app/build.gradle` whenever a major update
   is shipped (new feature set, not a trivial fix), so the release version stays a clear signal of
   what's actually in a given build — do this as part of the change, not as an afterthought.
+
+## Shared medical report (`:shared`) — what changed and how to follow it
+
+The "Récap pour mon médecin" PDF logic now lives in **`appli/shared/.../data/report/`** so Android and iOS
+print the same figures and the same sentences:
+
+| File | Role |
+|---|---|
+| `MedicalReport.kt` | Models: `ReportPeriod`, `ReportFormat`, inputs (`ReportDayInput`, `ReportCycleDayInput`, `ReportMeasures`) and the aggregated `MedicalReport`. |
+| `MedicalReportBuilder.kt` | Pure aggregation (cycle, symptoms, sleep, measures, chronological journal). Same rules as the former Android `MedicalReportBuilder`. |
+| `MedicalReportText.kt` | Every French label and format (zones, profile, `num`, durations, deltas, `dd/MM/yyyy`, Bristol transit text) and the date maths (`periodStart` = `minusMonths`). |
+| `ReportDocument.kt` | `MedicalReportFormatter.format(report, format, today)` → a `ReportDocument` (sections, fields, journal lines) that each platform only has to **draw**. |
+
+Rules that came with it:
+- **Dates are epoch days** (`Long`, days since 1970-01-01), as for the cycle: no `java.time` in common code.
+  Android converts with `LocalDate.toEpochDay()`; iOS with `JourCalendaire.jourEpoch`.
+- **The platform reads its own database, then calls `:shared`.** Never reach into Room or SQLite from `:shared`.
+  Health data stays local; nothing here touches the network.
+- **Only the PDF drawing is per platform** (`MedicalReportPdfGenerator` on Android, `GenerateurPdfRecap` on iOS).
+  To change a figure or a sentence, edit `:shared` — both PDFs follow. To change the layout, edit both drawers.
+- Tests: `MedicalReportTest` (`commonTest`, run with `:shared:jvmTest`) reuses the former Android
+  `MedicalReportBuilderTest` scenarios and adds formatter and date cases.
+- **Compile the native target too.** `:shared:jvmTest` passing is not enough: common code that uses JVM-only
+  API (e.g. `toSortedSet`, `String.format`) compiles on JVM but breaks the iOS build. Building the iOS app in
+  Xcode (or `:shared:compileKotlinIosSimulatorArm64`) catches it.
+
+**Not done yet (Android, to do on Windows):** the Android app still uses its own `data/report/MedicalReportBuilder`
+and `MedicalReportPdfGenerator` with Room types. Switching it over means: map `DailyEntryFull` →
+`ReportDayInput` and `CycleDayEntity` → `ReportCycleDayInput` (`date` millis → `LocalDate.toEpochDay()`), call
+`MedicalReportBuilder.build` + `MedicalReportFormatter.format`, make the PDF generator draw the `ReportDocument`,
+then delete the duplicated builder, its labels and `MedicalReportBuilderTest` (its cases now live in `:shared`).
+`BristolType` / `transitText` stay in `:app` for the daily summary until they too are moved.
 
 ## Build, run, test
 

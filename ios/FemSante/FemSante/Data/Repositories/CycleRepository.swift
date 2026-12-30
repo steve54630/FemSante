@@ -48,6 +48,20 @@ final class CycleRepository: CycleSource {
                           [.texte(utilisateur()), .entier(jour.millisMinuitLocal(calendrier: calendrier))])
     }
 
+    /// Les jours de cycle entre deux jours (bornes incluses), du plus ancien au plus recent.
+    func joursCycle(du debut: JourCalendaire, au fin: JourCalendaire) -> [JourCycle] {
+        let lignes = (try? base.lignes("SELECT date, is_period, flow, spotting FROM cycle_day WHERE user_id = ? AND date BETWEEN ? AND ? ORDER BY date ASC",
+                                       [.texte(utilisateur()), .entier(debut.millisMinuitLocal(calendrier: calendrier)),
+                                        .entier(fin.millisMinuitLocal(calendrier: calendrier))])) ?? []
+        return lignes.compactMap { l in
+            guard let millis = l["date"]?.entier else { return nil }
+            return JourCycle(jour: JourCalendaire(millisMinuitLocal: millis, calendrier: calendrier),
+                             estRegles: l["is_period"]?.entier == 1,
+                             flux: l["flow"]?.texte.flatMap(NiveauFlux.init(rawValue:)),
+                             spotting: l["spotting"]?.entier == 1)
+        }
+    }
+
     private func dates(_ sql: String) -> Set<JourCalendaire> {
         let lignes = (try? base.lignes(sql, [.texte(utilisateur())])) ?? []
         return Set(lignes.compactMap { $0["date"]?.entier }.map { JourCalendaire(millisMinuitLocal: $0, calendrier: calendrier) })

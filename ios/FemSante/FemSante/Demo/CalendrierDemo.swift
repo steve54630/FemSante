@@ -4,7 +4,7 @@ import Shared
 
 /// Donnees de demonstration en memoire pour verifier la grille a l'ecran (DEBUG, `-calendrierDemo YES`).
 /// Un cycle regulier de 28 jours : les regles du mois precedent et de ce mois, et des journees saisies.
-final class CalendrierDemo: CycleSource, JournalSource, EntreesJournalSource, SaisieJournalSource, HistoriqueMesuresSource {
+final class CalendrierDemo: CycleSource, JournalSource, EntreesJournalSource, SaisieJournalSource, HistoriqueMesuresSource, RecapSource {
     private var jours: [JourCalendaire: JourCycle] = [:]
     private var douleurs: [JourCalendaire: Int]
     private var entrees: [JourCalendaire: JourneeJournal] = [:]
@@ -51,6 +51,26 @@ final class CalendrierDemo: CycleSource, JournalSource, EntreesJournalSource, Sa
                                        symptomes: brouillon.symptomes, contexte: brouillon.contexte, mesures: brouillon.mesures)
         douleurs[jour] = brouillon.general.douleur
         return identifiant
+    }
+
+    /// Une trentaine de journees sur trois mois (douleurs et zones variees, mesures chaque semaine), et deux cycles de 28 jours.
+    func donnees(du debut: JourCalendaire, au fin: JourCalendaire) -> DonneesRecap {
+        let zones: [[PainZone]] = [[.bassin], [.bassin, .lombaires], [.tete], [.abdomen, .bassin], [.hautDos]]
+        var journees = entrees.values.map { $0 }
+        for i in 0..<30 {
+            let jour = fin.ajouter(jours: -(i * 3 + 4))
+            guard entrees[jour] == nil else { continue }
+            journees.append(JourneeJournal(
+                id: Int64(100 + i), jour: jour,
+                general: EtatGeneral(douleur: (i * 7) % 10 + 1, coucherMinutes: i % 3 == 0 ? 23 * 60 : nil, leverMinutes: i % 3 == 0 ? 7 * 60 : nil),
+                symptomes: EtatSymptomes(zones: zones[i % zones.count], nausees: i % 4 == 0, autres: i % 5 == 0 ? "Journée difficile au travail, fatigue importante." : nil,
+                                         constipation: i % 6 == 0, bristol: i % 6 == 0 ? .type2 : .nonRenseigne),
+                contexte: EtatContexte(medicamentPris: i % 4 == 0),
+                mesures: i % 2 == 0 ? MesuresCorporelles(poidsKg: 64 - Double(30 - i) * 0.1, tailleCm: 74 - Double(30 - i) * 0.05) : nil))
+        }
+        let cycle = [-84, -83, -82, -81, -56, -55, -54, -53, -28, -27, -26, -25].map { JourCycle(jour: fin.ajouter(jours: $0), estRegles: true) }
+        return DonneesRecap(journees: journees.filter { $0.jour >= debut && $0.jour <= fin }.sorted { $0.jour < $1.jour },
+                            cycle: cycle.filter { $0.jour >= debut && $0.jour <= fin })
     }
 
     /// Quelques mesures sur trois mois (poids et tour de taille ; la poitrine une seule fois).

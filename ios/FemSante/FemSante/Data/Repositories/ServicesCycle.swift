@@ -65,6 +65,14 @@ final class ServicesCycle {
         return JournalRepository(base: base, utilisateur: { [weak self] in self?.identifiantUtilisateur(base) ?? "" })
     }
 
+    /// Les donnees du recap medical de la personne connectee.
+    var recap: RecapSource? {
+        guard let base else { return nil }
+        let utilisateur: () -> String = { [weak self] in self?.identifiantUtilisateur(base) ?? "" }
+        return RecapRepository(journal: JournalRepository(base: base, utilisateur: utilisateur),
+                               cycle: CycleRepository(base: base, utilisateur: utilisateur))
+    }
+
     /// L'historique des mesures de la personne connectee.
     var historiqueMesures: HistoriqueMesuresSource? {
         guard let base else { return nil }
