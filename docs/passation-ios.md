@@ -110,6 +110,11 @@ Première version réduite possible si les délais l'imposent : journal, cycle, 
   Apple sont reportés jusqu'à une appli iOS stable ; **vérifier les règles de l'App Store avant la
   soumission**, car elles conditionnent ce que la première version peut montrer.
 - **Publication** : déclarations de confidentialité App Store, TestFlight pour Audrey.
+- **Annonce « base réinitialisée » (iOS, à faire)** : si la clé du Trousseau disparaît, l'ancienne base est mise de
+  côté (`femsante.db.illisible-…`), une base neuve la remplace et `ServicesCycle.baseReinitialisee` passe à vrai.
+  Il manque l'écran qui l'annonce : sans lui, la personne voit un calendrier vide sans explication et peut croire
+  à un bug. Il dirait simplement ce qui s'est passé (données illisibles sur cet appareil, suivi reparti de zéro,
+  pas de sa faute) avec un seul bouton. **Vérifié le 2026-12-30 : Android n'a pas d'équivalent** (voir §11).
 
 ## 9. Questions ouvertes
 
@@ -135,3 +140,11 @@ comptés. L'appli Android compte environ 39 classes d'écran (activités et frag
       d'e-mail pour l'essai).
 - [ ] Déclaration « Identifiant publicitaire » dans Play Console (non confirmée).
 - [ ] Déplacer le tag `v1.6` sur la version finale, générer et envoyer le bundle signé.
+- [ ] **À étudier, non bloquant : clé de la base perdue ou illisible.** Vérifié dans `DatabaseProvider` et
+      `DatabaseKeyProvider` (2026-12-30) : aucun traitement du cas. Si la passphrase (dans les
+      `EncryptedSharedPreferences`, clé maître dans l'Android Keystore) ne peut plus être lue ou est régénérée,
+      Room ne peut pas ouvrir la base (« file is not a database ») et l'appli risque de planter à l'ouverture, sans
+      message ni reprise. Cas rares (`allowBackup=false` limite les restaurations), mais à fort coût pour la
+      personne. Piste : comme sur iOS, attraper l'échec, mettre l'ancien fichier de côté, recréer une base neuve
+      et afficher une annonce claire. Non modifié ici, à décider avec Audrey (le cas iOS est déjà géré dans
+      `ios/`, avec le même message à reprendre).
