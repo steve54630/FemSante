@@ -36,7 +36,7 @@ object MedicalReportBuilder {
             diarrheaDaysCount = entries.count { it.diarrhea }
         )
 
-        val periodDays = cycleDays.filter { it.isPeriod }.map { it.epochDay }.toSortedSet()
+        val periodDays = cycleDays.filter { it.isPeriod }.map { it.epochDay }.toSet()
         val periodStarts = periodDays.filter { it - 1 !in periodDays }.sorted()
         val averageCycleLength = if (periodStarts.size >= 2) {
             periodStarts.zipWithNext { a, b -> (b - a).toInt() }.average().toInt()
@@ -71,7 +71,7 @@ object MedicalReportBuilder {
         }
 
         // Journal chronologique : union des jours saisis en journal ou en cycle.
-        val days = (journalByDay.keys + cycleByDay.keys).toSortedSet().map { day ->
+        val days = (journalByDay.keys + cycleByDay.keys).sorted().map { day ->
             val entry = journalByDay[day]
             DayLine(
                 epochDay = day,
