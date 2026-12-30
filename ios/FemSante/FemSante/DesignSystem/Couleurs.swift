@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// Palette « soleil / joie » (charte FemSante). Valeurs reprises de `res/common/values/colors.xml`.
-/// Le rose `#C2185B` est reserve aux marqueurs de regles : il n'apparait pas ici.
+/// Le rose `#C2185B` est reserve aux marqueurs de regles (`roseRegles`).
 extension Color {
     /// `yellow_app` : couleur primaire.
     static let jauneApp = Color(hex: 0xF3BC0F)
@@ -17,6 +17,10 @@ extension Color {
     /// `day_good` et `day_bad` : les autres pastels du calendrier, repris pour les themes et les statuts.
     static let jourBon = Color(hex: 0xC8E6C9)
     static let jourMauvais = Color(hex: 0xF5C2C2)
+    /// Marqueurs de regles, et rien d'autre (charte « zero anxiete »).
+    static let roseRegles = Color(hex: 0xC2185B)
+    /// `calendar_today` : anneau du jour courant.
+    static let vertAujourdhui = Color(hex: 0x00897B)
     /// `blue_soft`.
     static let bleuDoux = Color(hex: 0xCDEBF4)
     /// `recipe_text_body` / `recipe_text_note` : texte et notes d'une fiche recette.

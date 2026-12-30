@@ -42,6 +42,12 @@ final class ServicesCycle {
         return CycleRepository(base: base, utilisateur: { [weak self] in self?.identifiantUtilisateur(base) ?? "" })
     }
 
+    /// Le journal de la personne connectee, ou `nil` si la base est inaccessible.
+    var journal: JournalSource? {
+        guard let base else { return nil }
+        return JournalRepository(base: base, utilisateur: { [weak self] in self?.identifiantUtilisateur(base) ?? "" })
+    }
+
     /// Phase du cycle aujourd'hui, pour « Ma phase » des recettes. `nil` : aucune phase a proposer.
     func phaseActuelle() -> PhaseCycle? {
         guard let cycle else { return nil }

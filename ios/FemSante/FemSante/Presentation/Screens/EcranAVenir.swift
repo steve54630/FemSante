@@ -20,5 +20,5 @@ struct EcranAVenir: View {
 }
 
 #Preview {
-    ContentView()
+    EcranAVenir(titre: "Bientôt")
 }

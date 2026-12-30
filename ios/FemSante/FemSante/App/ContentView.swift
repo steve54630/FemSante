@@ -8,6 +8,7 @@ import SwiftUI
 /// barre d'onglets est une capsule en verre qui ignore la couleur de fond, et du blanc dessus serait
 /// illisible. On garde la barre systeme et on teinte l'onglet actif en `blue_app`.
 struct ContentView: View {
+    @Environment(ServicesCycle.self) private var cycle
     @State private var ongletActif: Onglet
 
     init() {
@@ -36,7 +37,7 @@ struct ContentView: View {
         switch onglet {
         case .pourToi: PourToiEcran()
         case .decouvrir: DecouvrirView()
-        case .calendrier: EcranAVenir(titre: onglet.titre)
+        case .calendrier: CalendrierEcran(services: cycle)
         case .compte: CompteEcran()
         }
     }

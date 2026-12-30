@@ -21,3 +21,9 @@ protocol CalculCycle {
     func phase(joursRegles: Set<JourCalendaire>, cible: JourCalendaire, reglages: ReglagesCycle) -> PhaseCycle?
     func previsions(joursRegles: Set<JourCalendaire>, reglages: ReglagesCycle, horizon: Int) -> Set<JourCalendaire>
 }
+
+/// Ce que le journal apporte a la grille du calendrier (`DailyRepository.observeCalendarStatus`, Android).
+protocol JournalSource {
+    /// Douleur (0 a 10) de chaque jour ayant une saisie « general ».
+    func douleursParJour() -> [JourCalendaire: Int]
+}
