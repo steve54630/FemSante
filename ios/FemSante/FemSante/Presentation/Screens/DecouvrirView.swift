@@ -7,6 +7,7 @@ import os
 struct DecouvrirView: View {
     @State private var nutritionOuverte = false
     @State private var moduleMediaOuvert: ModuleMedia?
+    @State private var boiteAOutilsOuverte = false
 
     var onOuvrir: (RubriqueDecouvrir) -> Void = { rubrique in
         Logger(subsystem: "fr.femsante.app", category: "navigation")
@@ -33,9 +34,11 @@ struct DecouvrirView: View {
         .fondAppli()
         .fullScreenCover(isPresented: $nutritionOuverte) { NutritionView(onglet: ongletNutritionInitial) }
         .fullScreenCover(item: $moduleMediaOuvert) { ModuleMediaEcran(module: $0) }
+        .fullScreenCover(isPresented: $boiteAOutilsOuverte) { BoiteAOutilsEcran() }
         #if DEBUG
         .onAppear {
             if UserDefaults.standard.bool(forKey: "ouvrirNutrition") { nutritionOuverte = true }
+            if UserDefaults.standard.bool(forKey: "ouvrirBoiteAOutils") { boiteAOutilsOuverte = true }
             // `-ouvrirModuleMedia tete|corps` ouvre directement un module.
             moduleMediaOuvert = UserDefaults.standard.string(forKey: "ouvrirModuleMedia").flatMap { ModuleMedia(rawValue: $0.uppercased()) }
         }
@@ -53,13 +56,13 @@ struct DecouvrirView: View {
 }
 
 extension DecouvrirView {
-    /// Nutrition et les deux modules bien-etre existent ; la boite a outils reste a construire.
+    /// Les quatre rubriques ont leur ecran.
     fileprivate func ouvrir(_ rubrique: RubriqueDecouvrir) {
         switch rubrique {
         case .nutrition: nutritionOuverte = true
         case .bienDansTaTete: moduleMediaOuvert = .tete
         case .bienDansTonCorps: moduleMediaOuvert = .corps
-        case .boiteAOutils: onOuvrir(rubrique)
+        case .boiteAOutils: boiteAOutilsOuverte = true
         }
     }
 }
