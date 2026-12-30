@@ -13,7 +13,7 @@ struct PourToiView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: Espacement.s) {
                 Text("Pour toi")
-                    .font(.system(size: 40, weight: .bold)) // lato_bold : police a embarquer plus tard
+                    .font(Police.titre())
                     .accessibilityAddTraits(.isHeader)
 
                 if etat.chargement {
@@ -65,7 +65,7 @@ private struct BoutonAction: View {
         Button(action: action) {
             HStack(spacing: 6) {
                 if let icone { Image(systemName: icone) }
-                Text(titre).fontWeight(.semibold)
+                Text(titre).font(Police.texte(16, gras: true))
             }
             .padding(.horizontal, 20)
             .frame(minHeight: 48) // cible tactile >= 48
@@ -83,11 +83,11 @@ private struct GesteDuJourCarte: View {
         Carte {
             VStack(alignment: .leading, spacing: Espacement.s) {
                 Text("Ton geste du jour")
-                    .font(.system(size: 12, weight: .bold))
+                    .font(Police.texte(12, gras: true))
                     .foregroundStyle(Color.orangeApp)
                 VStack(alignment: .leading, spacing: 0) {
-                    Text("Aujourd'hui, tu pourrais essayer :").font(.system(size: 14))
-                    Text(recommandation.titre).font(.system(size: 18, weight: .bold))
+                    Text("Aujourd'hui, tu pourrais essayer :").font(Police.texte(14))
+                    Text(recommandation.titre).font(Police.texte(18, gras: true))
                 }
                 BoutonAction(titre: "Découvrir", icone: "play.fill", action: ouvrir)
                     .padding(.top, Espacement.xs)
@@ -103,7 +103,7 @@ private struct BandeauIncitatif: View {
     var body: some View {
         VStack(alignment: .trailing, spacing: Espacement.s) {
             Text("Pour des recommandations plus personnalisées, renseigne ton ressenti du jour dans ton journal.")
-                .font(.system(size: 13))
+                .font(Police.texte(13))
                 .frame(maxWidth: .infinity, alignment: .leading)
             BoutonAction(titre: "Remplir mon journal", action: action)
         }
@@ -121,7 +121,7 @@ private struct AutresRecommandations: View {
     var body: some View {
         VStack(alignment: .leading, spacing: Espacement.s) {
             Text("Recommandé pour toi")
-                .font(.system(size: 16, weight: .bold))
+                .font(Police.texte(16, gras: true))
                 .foregroundStyle(Color.jauneApp)
                 .padding(.top, 20)
                 .accessibilityAddTraits(.isHeader)
@@ -145,11 +145,11 @@ private struct CarteRecommandation: View {
         Button(action: ouvrir) {
             VStack(alignment: .leading, spacing: 6) {
                 Text("Recommandé pour toi")
-                    .font(.system(size: 9))
+                    .font(Police.texte(9))
                     .padding(.horizontal, 6).padding(.vertical, 1)
                     .background(Color.jauneApp, in: RoundedRectangle(cornerRadius: 12))
                 Text(recommandation.titre)
-                    .font(.system(size: 13))
+                    .font(Police.texte(13))
                     .lineLimit(2, reservesSpace: true)
                     .multilineTextAlignment(.leading)
             }
@@ -169,11 +169,11 @@ private struct EtatVide: View {
     var body: some View {
         VStack(spacing: Espacement.m) {
             Image(systemName: "sparkles")
-                .font(.system(size: 40))
+                .font(Police.texte(40))
                 .foregroundStyle(Color.orangeApp)
                 .accessibilityHidden(true)
             Text("Rien de particulier à te proposer aujourd'hui.\nPrends soin de toi, à ton rythme 🌿")
-                .font(.system(size: 15))
+                .font(Police.texte(15))
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
         }

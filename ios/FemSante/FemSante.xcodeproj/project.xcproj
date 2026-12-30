@@ -51,7 +51,7 @@
         "resources",
         {
           "kind": "script",
-          "name": "Copier les catalogues JSON",
+          "name": "Copier les catalogues et polices",
           "shell": "/bin/sh",
           "script": [
             "# Copie les catalogues JSON d'Android dans l'appli (meme source, pas de doublon dans le depot).",
@@ -59,6 +59,10 @@
             "DEST=\"$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH\"",
             "mkdir -p \"$DEST\"",
             "cp \"$ASSETS/content_tags.json\" \"$DEST/content_tags.json\"",
+            "",
+            "# Polices de la charte (memes fichiers qu'Android : DIN Pro et Lato Bold).",
+            "FONTS=\"$SRCROOT/../../appli/app/src/main/res/common/font\"",
+            "cp \"$FONTS/dinpro.ttf\" \"$FONTS/lato_bold.ttf\" \"$DEST/\"",
             "",
           ],
         },

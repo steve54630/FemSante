@@ -9,6 +9,10 @@ import SwiftUI
 
 @main
 struct FemSanteApp: App {
+    init() {
+        Polices.enregistrer()
+    }
+
     var body: some Scene {
         WindowGroup {
             ContentView()
