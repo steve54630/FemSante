@@ -99,7 +99,9 @@ final class RecapTests: XCTestCase {
         XCTAssertEqual(champs["Zones les plus fréquentes"], "Bassin (1 j)")
         XCTAssertEqual(champs["Durée moyenne de sommeil"], "8 h 00")
         XCTAssertEqual(champs["Poids"], "62 kg (01/12/2026) → 61 kg (08/12/2026), -1 kg")
-        let premier = doc.journal?.jours.first
+        // Le jour de regles seul (03/11) ouvre le journal ; le 01/12 est le deuxieme.
+        XCTAssertEqual(doc.journal?.jours.first?.titre, "mar. 03/11 — règles")
+        let premier = doc.journal?.jours.dropFirst().first
         XCTAssertEqual(premier?.titre, "mar. 01/12 — douleur 6/10 · Bassin · règles · nausées · sommeil 8 h 00")
         XCTAssertEqual(premier?.details, ["Transit : constipation (type 2 : en forme de saucisse, grumeleuse)", "Notes : migraine"])
     }
