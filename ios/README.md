@@ -21,7 +21,7 @@ Les données de santé restent **sur l'appareil**, sans IA ni suivi tiers (voir 
 ios/FemSante/FemSante/
 ├── App/              point d'entrée : FemSanteApp, ContentView (barre d'onglets), Onglet
 ├── Domain/           logique pure, sans UI
-│   ├── Models/       Recette, PhaseCycle, Recommandation, PourToiEtat…
+│   ├── Models/       Recette, PhaseCycle, Recommandation…
 │   ├── UseCases/     FiltreRecettes, TagsRecettes
 │   └── Sources/      protocoles d'accès aux données (RecettesSource, CatalogueSource…)
 ├── Data/             d'où viennent les données
