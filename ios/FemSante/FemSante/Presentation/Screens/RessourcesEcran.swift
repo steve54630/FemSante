@@ -5,6 +5,7 @@ struct RessourcesEcran: View {
     @State private var viewModel = RessourcesViewModel(source: RessourcesRepository.partage)
     @State private var documentOuvert: DocumentRessource?
     @State private var fodmapOuvert = false
+    @State private var premiumOuvert = false
     @State private var micronutrimentsOuvert = false
     @Environment(AccesContenuStore.self) private var acces
 
@@ -21,6 +22,7 @@ struct RessourcesEcran: View {
         .onAppear {
             // `-ouvrirModule fodmap|micronutriments` ouvre directement un module.
             switch UserDefaults.standard.string(forKey: "ouvrirModule") {
+            case "premium": premiumOuvert = true
             case "fodmap": fodmapOuvert = true
             case "micronutriments": micronutrimentsOuvert = true
             default: break
@@ -30,6 +32,7 @@ struct RessourcesEcran: View {
             }
         }
         #endif
+        .sheet(isPresented: $premiumOuvert) { PremiumEcran() }
         .navigationDestination(isPresented: $fodmapOuvert) { FodmapEcran() }
         .navigationDestination(isPresented: $micronutrimentsOuvert) { MicronutrimentsEcran(acces: acces) }
         .navigationDestination(item: $documentOuvert) { document in

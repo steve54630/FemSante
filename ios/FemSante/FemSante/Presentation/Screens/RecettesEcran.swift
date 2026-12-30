@@ -17,7 +17,7 @@ struct RecettesEcran: View {
             if viewModel.estVerrouillee(recette) { premiumAffiche = true } else { recetteOuverte = recette }
         }
         .navigationDestination(item: $recetteOuverte) { RecetteDetailView(recette: $0) }
-        .sheet(isPresented: $premiumAffiche) { PremiumProvisoire() }
+        .sheet(isPresented: $premiumAffiche) { PremiumEcran() }
         #if DEBUG
         .toolbar { ToolbarItem(placement: .topBarTrailing) { menuDemo } }
         #endif

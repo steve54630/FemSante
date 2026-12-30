@@ -18,7 +18,7 @@ struct MicronutrimentsEcran: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar(.hidden, for: .tabBar)
         .sheet(item: $ficheOuverte) { FicheMicronutrimentView(fiche: $0) }
-        .sheet(isPresented: $premiumAffiche) { PremiumProvisoire() }
+        .sheet(isPresented: $premiumAffiche) { PremiumEcran() }
         #if DEBUG
         .toolbar { ToolbarItem(placement: .topBarTrailing) { Menu("Démo") { ToggleAccesDemo() } } }
         #endif
