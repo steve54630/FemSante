@@ -48,6 +48,15 @@ final class SaisieJourViewModel {
         brouillon = existante.map(BrouillonJournee.init) ?? BrouillonJournee()
         self.source = source
         self.peutEnregistrer = peutEnregistrer
+        #if DEBUG
+        // `-ongletSaisie mesures|modeDeVie|moral` : ouvre cet onglet (captures d'ecran).
+        switch UserDefaults.standard.string(forKey: "ongletSaisie") {
+        case "mesures": onglet = .mesures
+        case "modeDeVie": onglet = .modeDeVie
+        case "moral": onglet = .moral
+        default: break
+        }
+        #endif
     }
 
     var titre: String { jour.titreLong }
