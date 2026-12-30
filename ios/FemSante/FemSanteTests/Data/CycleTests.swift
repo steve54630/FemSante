@@ -170,8 +170,18 @@ final class CycleTests: XCTestCase {
         for nom in ["femsante.db", "femsante.db-wal", "femsante.db.illisible-1"] {
             try Data([1]).write(to: dossier.appending(path: nom))
         }
-        BaseDonnees.effacerTout(dossier: dossier, cle: TrousseauCleBase())
+        // Jamais `TrousseauCleBase()` ici : les tests tournent dans l'appli, donc effaceraient la VRAIE cle du
+        // simulateur et la base de l'utilisateur deviendrait illisible a chaque ⌘U.
+        let cle = TrousseauCleBase(service: "fr.femsante.tests.effacer.\(UUID().uuidString)")
+        let autre = TrousseauCleBase(service: "fr.femsante.tests.autre.\(UUID().uuidString)")
+        addTeardownBlock { cle.effacer(); autre.effacer() }
+        _ = try cle.obtenir(); _ = try autre.obtenir()
+
+        BaseDonnees.effacerTout(dossier: dossier, cle: cle)
+
         XCTAssertTrue(try FileManager.default.contentsOfDirectory(atPath: dossier.path).isEmpty)
+        XCTAssertNil(cle.lire(), "la cle est effacee avec la base")
+        XCTAssertNotNil(autre.lire(), "une autre cle du Trousseau n'est pas touchee")
     }
 
     // MARK: - Dépôt de cycle
