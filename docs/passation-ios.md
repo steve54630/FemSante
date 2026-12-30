@@ -110,9 +110,9 @@ Première version réduite possible si les délais l'imposent : journal, cycle, 
   Apple sont reportés jusqu'à une appli iOS stable ; **vérifier les règles de l'App Store avant la
   soumission**, car elles conditionnent ce que la première version peut montrer.
 - **Publication** : déclarations de confidentialité App Store, TestFlight pour Audrey.
-- **Annonce « base réinitialisée » (iOS, à faire)** : si la clé du Trousseau disparaît, l'ancienne base est mise de
+- **Annonce « base réinitialisée » (iOS, faite)** : si la clé du Trousseau disparaît, l'ancienne base est mise de
   côté (`femsante.db.illisible-…`), une base neuve la remplace et `ServicesCycle.baseReinitialisee` passe à vrai.
-  Il manque l'écran qui l'annonce : sans lui, la personne voit un calendrier vide sans explication et peut croire
+  L'écran `BaseReinitialiseeView` l'annonce, une seule fois même si l'appli est fermée avant (drapeau `AnnonceBaseReinitialisee`, effacé à la suppression du compte) et avant l'invitation du cycle. Sans lui, la personne voit un calendrier vide sans explication et peut croire
   à un bug. Il dirait simplement ce qui s'est passé (données illisibles sur cet appareil, suivi reparti de zéro,
   pas de sa faute) avec un seul bouton. **Vérifié le 2026-12-30 : Android n'a pas d'équivalent** (voir §11).
 

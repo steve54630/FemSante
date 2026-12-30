@@ -8,6 +8,8 @@ struct CalendrierEcran: View {
     @State private var reglagesOuverts = false
     @State private var evolutionOuverte = false
     @State private var recapOuvert = false
+    @State private var annonceVisible = false
+    private let annonce: AnnonceBaseReinitialisee
     private let recap: RecapSource?
     private let peutGenererRecap: Bool
     private let historique: HistoriqueMesuresSource?
@@ -17,7 +19,10 @@ struct CalendrierEcran: View {
 
     init(services: ServicesCycle) {
         reglages = services.reglages
+        annonce = services.annonceBase
         #if DEBUG
+        // `-annonceBaseDemo YES` : montre l'annonce sans toucher a l'etat reel.
+        if UserDefaults.standard.bool(forKey: "annonceBaseDemo") { _annonceVisible = State(initialValue: true) }
         // `-ouvrirJour 2026-12-30` : ouvre directement le detail de ce jour.
         if let iso = UserDefaults.standard.string(forKey: "ouvrirJour"), let jour = JourCalendaire(iso: iso) { _jourOuvert = State(initialValue: jour) }
         if UserDefaults.standard.bool(forKey: "ouvrirRecap") { _recapOuvert = State(initialValue: true) } // `-ouvrirRecap YES`
@@ -48,7 +53,7 @@ struct CalendrierEcran: View {
     var body: some View {
         NavigationStack {
             CalendrierView(viewModel: viewModel, onOuvrirJour: { jourOuvert = $0 }, onOuvrirRecap: { recapOuvert = true }, onOuvrirEvolution: { evolutionOuverte = true })
-                .onAppear { viewModel.rafraichir(); viewModel.proposerInvitationSiBesoin() } // aussi au retour du detail : la grille suit la saisie
+                .onAppear { ouverture() } // aussi au retour du detail : la grille suit la saisie
                 .navigationDestination(item: $jourOuvert) { DetailJourEcran(viewModel: detail($0), saisie: saisie) }
                 .navigationDestination(isPresented: $recapOuvert) { RecapEcran(source: recap, reglages: reglages, peutGenerer: peutGenererRecap) }
                 .navigationDestination(isPresented: $evolutionOuverte) { EvolutionMesuresEcran(source: historique) }
@@ -60,7 +65,22 @@ struct CalendrierEcran: View {
                     Text("Pour un suivi adapté à ta situation, renseigne tes cycles dans tes préférences. Tu pourras les modifier à tout moment.")
                 }
                 .toolbar(.hidden, for: .navigationBar)
+                .sheet(isPresented: $annonceVisible) {
+                    BaseReinitialiseeView {
+                        annonce.marquerVue()
+                        annonceVisible = false
+                    }
+                }
+                .onChange(of: annonceVisible) { _, visible in
+                    if !visible { viewModel.proposerInvitationSiBesoin() } // l'invitation attend la fin de l'annonce
+                }
         }
         .tint(Color.bleuApp)
+    }
+
+    /// A chaque affichage de l'onglet : la grille suit la saisie ; l'annonce d'une base remplacee passe avant l'invitation.
+    private func ouverture() {
+        viewModel.rafraichir()
+        if annonce.enAttente { annonceVisible = true } else if !annonceVisible { viewModel.proposerInvitationSiBesoin() }
     }
 }

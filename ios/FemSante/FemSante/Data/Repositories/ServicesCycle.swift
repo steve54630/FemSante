@@ -17,6 +17,8 @@ final class ServicesCycle {
     var reglages: ReglagesCycleSource { trousseauReglages }
     var invitation: InvitationCycleSource { trousseauReglages }
     let calcul: CalculCycle = CalculCycleKotlin()
+    /// L'annonce a montrer quand la base d'avant etait illisible.
+    @ObservationIgnored let annonceBase = AnnonceBaseReinitialisee()
 
     init(session: SessionStore) { self.session = session }
 
@@ -27,6 +29,7 @@ final class ServicesCycle {
         do {
             let ouverte = try BaseDonnees.ouvrir(dossier: BaseDonnees.dossier())
             ouverture = ouverte
+            if ouverte.reinitialisee { annonceBase.signaler() }
             return ouverte.base
         } catch {
             echecOuverture = true
@@ -92,6 +95,7 @@ final class ServicesCycle {
         identifiantEnCache = nil
         if let dossier = try? BaseDonnees.dossier() { BaseDonnees.effacerTout(dossier: dossier) }
         TrousseauReglagesCycle().effacer()
+        annonceBase.marquerVue() // plus de donnees, plus rien a annoncer
     }
 
     private func identifiantUtilisateur(_ base: BaseChiffree) -> String {
