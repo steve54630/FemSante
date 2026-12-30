@@ -102,7 +102,7 @@ final class PourToiReelTests: XCTestCase {
     func testUneVraieSaisieEnBaseDonneDesRecommandations() async throws {
         let depot = try depot()
         var b = BrouillonJournee()
-        b.definirIntensite(zone: .bassin, niveau: 8)
+        b.definirIntensite(zone: .bassin, niveau: 5) // < 6 : hors mode SOS (qui ne propose que les contenus de crise)
         b.definirMoral(humeur: .mauvaise, causes: [], autres: nil)
         try depot.enregistrer(b, le: jour(12, 30), id: nil)
 
