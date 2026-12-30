@@ -15,6 +15,12 @@ protocol ReglagesCycleSource {
     func enregistrer(_ reglages: ReglagesCycle)
 }
 
+/// L'invitation a renseigner son cycle n'est montree qu'une fois (`hasSeenCyclePrompt`, Android).
+protocol InvitationCycleSource {
+    func invitationDejaVue() -> Bool
+    func marquerInvitationVue()
+}
+
 /// Calcul de la phase et prevision des regles. Une seule implementation : le code Kotlin de `:shared`,
 /// le meme qu'Android (`Data/Interop/CalculCycleKotlin`). Un protocole ici pour tester sans Kotlin.
 protocol CalculCycle {

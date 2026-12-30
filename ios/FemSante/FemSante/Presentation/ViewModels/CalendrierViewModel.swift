@@ -13,19 +13,24 @@ final class CalendrierViewModel {
     private let journal: JournalSource?
     private let reglages: ReglagesCycleSource
     private let calcul: CalculCycle
+    private let invitation: InvitationCycleSource?
     private let aujourdhui: () -> JourCalendaire
 
     private(set) var moisAffiche: MoisCalendaire
     private(set) var douleurs: [JourCalendaire: Int] = [:]
     private(set) var reglesReelles: Set<JourCalendaire> = []
     private(set) var reglesPrevues: Set<JourCalendaire> = []
+    /// L'invitation a renseigner son cycle est a l'ecran.
+    var invitationVisible = false
 
     init(cycle: CycleSource?, journal: JournalSource?, reglages: ReglagesCycleSource, calcul: CalculCycle,
+         invitation: InvitationCycleSource? = nil,
          aujourdhui: @escaping () -> JourCalendaire = { .aujourdhui() }) {
         self.cycle = cycle
         self.journal = journal
         self.reglages = reglages
         self.calcul = calcul
+        self.invitation = invitation
         self.aujourdhui = aujourdhui
         moisAffiche = MoisCalendaire(aujourdhui())
     }
@@ -52,6 +57,16 @@ final class CalendrierViewModel {
         if mois >= moisCourant.decaler(de: -Self.etendueEnMois), mois <= moisCourant.decaler(de: Self.etendueEnMois) {
             moisAffiche = mois
         }
+    }
+
+    // MARK: - Invitation
+
+    /// A l'ouverture de l'onglet : propose une seule fois de renseigner son cycle, tant que le profil est vide
+    /// (`promptCycleProfileIfNeeded`, Android). Marquee « vue » des l'affichage, qu'elle soit acceptee ou non.
+    func proposerInvitationSiBesoin() {
+        guard let invitation, !reglages.reglages().estRenseigne, !invitation.invitationDejaVue() else { return }
+        invitation.marquerInvitationVue()
+        invitationVisible = true
     }
 
     // MARK: - Donnees

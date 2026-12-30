@@ -5,22 +5,26 @@ import SwiftUI
 struct CalendrierEcran: View {
     @State private var viewModel: CalendrierViewModel
     @State private var jourOuvert: JourCalendaire?
+    @State private var reglagesOuverts = false
+    private let reglages: ReglagesCycleSource
     private let detail: (JourCalendaire) -> DetailJourViewModel
 
     init(services: ServicesCycle) {
+        reglages = services.reglages
         #if DEBUG
         // `-ouvrirJour 2026-12-30` : ouvre directement le detail de ce jour.
         if let iso = UserDefaults.standard.string(forKey: "ouvrirJour"), let jour = JourCalendaire(iso: iso) { _jourOuvert = State(initialValue: jour) }
+        if UserDefaults.standard.bool(forKey: "ouvrirReglages") { _reglagesOuverts = State(initialValue: true) } // `-ouvrirReglages YES`
         // `-calendrierDemo YES` : donnees en memoire (sans compte, sans toucher a la base).
         if UserDefaults.standard.bool(forKey: "calendrierDemo") {
             let demo = CalendrierDemo()
-            _viewModel = State(initialValue: CalendrierViewModel(cycle: demo, journal: demo, reglages: services.reglages, calcul: services.calcul))
+            _viewModel = State(initialValue: CalendrierViewModel(cycle: demo, journal: demo, reglages: services.reglages, calcul: services.calcul, invitation: services.invitation))
             detail = { DetailJourViewModel(jour: $0, cycle: demo, reglages: services.reglages, calcul: services.calcul, peutEnregistrer: true) }
             return
         }
         #endif
         _viewModel = State(initialValue: CalendrierViewModel(cycle: services.cycle, journal: services.journal,
-                                                             reglages: services.reglages, calcul: services.calcul))
+                                                             reglages: services.reglages, calcul: services.calcul, invitation: services.invitation))
         detail = { DetailJourViewModel(jour: $0, cycle: services.cycle, reglages: services.reglages, calcul: services.calcul,
                                        peutEnregistrer: services.peutEnregistrer) }
     }
@@ -28,8 +32,15 @@ struct CalendrierEcran: View {
     var body: some View {
         NavigationStack {
             CalendrierView(viewModel: viewModel) { jourOuvert = $0 }
-                .onAppear { viewModel.rafraichir() } // aussi au retour du detail : la grille suit la saisie
+                .onAppear { viewModel.rafraichir(); viewModel.proposerInvitationSiBesoin() } // aussi au retour du detail : la grille suit la saisie
                 .navigationDestination(item: $jourOuvert) { DetailJourEcran(viewModel: detail($0)) }
+                .navigationDestination(isPresented: $reglagesOuverts) { ReglagesCycleEcran(source: reglages) }
+                .alert("Comment sont tes cycles ?", isPresented: $viewModel.invitationVisible) {
+                    Button("Configurer") { reglagesOuverts = true }
+                    Button("Plus tard", role: .cancel) {}
+                } message: {
+                    Text("Pour un suivi adapté à ta situation, renseigne tes cycles dans tes préférences. Tu pourras les modifier à tout moment.")
+                }
                 .toolbar(.hidden, for: .navigationBar)
         }
         .tint(Color.bleuApp)

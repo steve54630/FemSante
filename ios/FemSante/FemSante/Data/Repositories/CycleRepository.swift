@@ -54,37 +54,52 @@ final class CycleRepository: CycleSource {
     }
 }
 
-/// Reglages du suivi de cycle (profil, durees) : dans le Trousseau, chiffres par le systeme, comme
-/// `EncryptedSharedPreferences` cote Android. Jamais dans `UserDefaults` (donnee de sante).
-struct TrousseauReglagesCycle: ReglagesCycleSource {
+/// Reglages du suivi de cycle (profil, durees) et drapeau de l'invitation : dans le Trousseau, chiffres par le
+/// systeme, comme `EncryptedSharedPreferences` cote Android. Jamais dans `UserDefaults` (donnee de sante).
+struct TrousseauReglagesCycle: ReglagesCycleSource, InvitationCycleSource {
     private let service: String
-    private let compte = "reglages"
+    private let compteReglages = "reglages"
+    private let compteInvitation = "invitation-vue"
 
     /// `service` ne change qu'en test, pour ne pas toucher aux vrais reglages.
     init(service: String = "fr.femsante.app.reglages-cycle") { self.service = service }
 
-    private var requeteBase: [String: Any] {
+    private func requeteBase(_ compte: String) -> [String: Any] {
         [kSecClass as String: kSecClassGenericPassword, kSecAttrService as String: service, kSecAttrAccount as String: compte]
     }
 
-    func reglages() -> ReglagesCycle {
-        var requete = requeteBase
+    private func lire(_ compte: String) -> Data? {
+        var requete = requeteBase(compte)
         requete[kSecReturnData as String] = true
         requete[kSecMatchLimit as String] = kSecMatchLimitOne
         var resultat: CFTypeRef?
-        guard SecItemCopyMatching(requete as CFDictionary, &resultat) == errSecSuccess,
-              let data = resultat as? Data, let lus = try? JSONDecoder().decode(ReglagesCycle.self, from: data) else { return ReglagesCycle() }
-        return lus
+        guard SecItemCopyMatching(requete as CFDictionary, &resultat) == errSecSuccess else { return nil }
+        return resultat as? Data
     }
 
-    func enregistrer(_ reglages: ReglagesCycle) {
-        guard let data = try? JSONEncoder().encode(reglages) else { return }
-        SecItemDelete(requeteBase as CFDictionary)
-        var requete = requeteBase
+    private func ecrire(_ data: Data, _ compte: String) {
+        SecItemDelete(requeteBase(compte) as CFDictionary)
+        var requete = requeteBase(compte)
         requete[kSecValueData as String] = data
         requete[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
         SecItemAdd(requete as CFDictionary, nil)
     }
 
-    func effacer() { SecItemDelete(requeteBase as CFDictionary) }
+    func reglages() -> ReglagesCycle {
+        guard let data = lire(compteReglages), let lus = try? JSONDecoder().decode(ReglagesCycle.self, from: data) else { return ReglagesCycle() }
+        return lus
+    }
+
+    func enregistrer(_ reglages: ReglagesCycle) {
+        guard let data = try? JSONEncoder().encode(reglages) else { return }
+        ecrire(data, compteReglages)
+    }
+
+    func invitationDejaVue() -> Bool { lire(compteInvitation) != nil }
+    func marquerInvitationVue() { ecrire(Data([1]), compteInvitation) }
+
+    func effacer() {
+        SecItemDelete(requeteBase(compteReglages) as CFDictionary)
+        SecItemDelete(requeteBase(compteInvitation) as CFDictionary)
+    }
 }

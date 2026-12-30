@@ -13,7 +13,9 @@ final class ServicesCycle {
     @ObservationIgnored private var echecOuverture = false
     @ObservationIgnored private var identifiantEnCache: (login: String, id: String)?
 
-    let reglages: ReglagesCycleSource = TrousseauReglagesCycle()
+    private let trousseauReglages = TrousseauReglagesCycle()
+    var reglages: ReglagesCycleSource { trousseauReglages }
+    var invitation: InvitationCycleSource { trousseauReglages }
     let calcul: CalculCycle = CalculCycleKotlin()
 
     init(session: SessionStore) { self.session = session }
