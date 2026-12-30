@@ -1,10 +1,5 @@
 import Foundation
 
-protocol RecettesSource {
-    func toutes() -> [Recette]
-    func recette(id: String) -> Recette?
-}
-
 /// Charge `recipes.json` une seule fois (equivalent de `RecipeContentRepository`, `@Singleton`).
 final class RecettesRepository: RecettesSource {
     private let bundle: Bundle

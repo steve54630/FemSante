@@ -1,10 +1,5 @@
 import Foundation
 
-/// Source du catalogue contenu <-> tags.
-protocol CatalogueSource {
-    func catalogue() -> CatalogueKotlin
-}
-
 /// Charge `content_tags.json` depuis les ressources de l'appli, **une seule fois** (paresseux).
 ///
 /// Equivalent de `ContentTagRepository` (Android, `@Singleton`). Le fichier est le meme que celui

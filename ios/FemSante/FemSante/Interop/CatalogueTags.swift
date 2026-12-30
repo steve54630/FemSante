@@ -5,13 +5,6 @@ import Shared
 /// (`Map<ContentRef, Set<JournalTag>>` en Kotlin ; les tags sont des objets Kotlin, d'ou `AnyHashable`.)
 typealias CatalogueKotlin = [ContentRef: Set<AnyHashable>]
 
-enum ErreurCatalogue: Error, Equatable {
-    /// Le JSON n'est pas une liste valide.
-    case jsonIllisible
-    /// Une valeur d'enum n'existe pas (ex. zone "GENOU"). Meme comportement que `valueOf` cote Android.
-    case valeurInconnue(champ: String, valeur: String)
-}
-
 /// Decodeur de la table contenu <-> tags (`content_tags.json`).
 ///
 /// Equivalent iOS de `ContentTagJsonParser` (Android) et **doit se comporter pareil** :

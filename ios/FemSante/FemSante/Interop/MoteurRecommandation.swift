@@ -1,19 +1,5 @@
 import Shared
 
-/// Type de contenu, cote Swift (les vues ne voient jamais de type Kotlin).
-enum TypeContenu: String {
-    case pdf = "PDF", video = "VIDEO", audio = "AUDIO", toolbox = "TOOLBOX"
-}
-
-/// Un contenu recommande. Equivalent iOS de `Recommendation` (module `:shared`).
-struct Recommandation: Equatable, Identifiable {
-    let type: TypeContenu
-    /// Identifiant du contenu tel qu'utilise par le catalogue (nom de fichier PDF, titre, id de fiche outil...).
-    let id: String
-    /// Score de pertinence calcule par le moteur (tags communs, zones ponderees par l'intensite).
-    let score: Int
-}
-
 /// **Seul point d'appel** du moteur Kotlin `RecommendationEngine`.
 /// Equivalent de l'appel fait par `PourToiViewModel` cote Android.
 ///

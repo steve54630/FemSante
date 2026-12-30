@@ -1,31 +1,5 @@
 import SwiftUI
 
-/// Les quatre onglets, dans l'ordre d'Android (`bottom_nav_menu.xml`).
-enum Onglet: String, CaseIterable, Identifiable {
-    case pourToi, decouvrir, calendrier, compte
-    var id: String { rawValue }
-
-    /// Libelles de `strings.xml` : nav_pour_toi, nav_decouvrir, tab_calendar, account.
-    var titre: String {
-        switch self {
-        case .pourToi: "Pour toi"
-        case .decouvrir: "Découvrir"
-        case .calendrier: "Calendrier"
-        case .compte: "Mon compte"
-        }
-    }
-
-    /// Equivalents SF Symbols des icones Android (coeur, boussole, calendrier, gestion de compte).
-    var icone: String {
-        switch self {
-        case .pourToi: "heart"
-        case .decouvrir: "safari"
-        case .calendrier: "calendar"
-        case .compte: "person.crop.circle"
-        }
-    }
-}
-
 /// Racine de l'interface : la barre d'onglets. Equivalent de `HomeActivity` + `BottomNavigationView`.
 ///
 /// Chaque onglet garde son etat quand on change d'onglet (comme le add/hide/show d'Android).
@@ -66,27 +40,4 @@ struct ContentView: View {
         }
     }
 
-}
-
-/// Ecran provisoire d'un onglet pas encore construit.
-struct EcranAVenir: View {
-    let titre: String
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: Espacement.m) {
-            Text(titre)
-                .font(Police.titre())
-                .accessibilityAddTraits(.isHeader)
-            Text("Cet écran arrive bientôt.")
-                .font(Police.texte(15))
-                .foregroundStyle(.secondary)
-            Spacer()
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.horizontal, Espacement.l)
-    }
-}
-
-#Preview {
-    ContentView()
 }
