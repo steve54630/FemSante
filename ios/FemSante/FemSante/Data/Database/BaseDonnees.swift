@@ -5,11 +5,12 @@ import os
 /// Cle de chiffrement de la base : 32 octets aleatoires, gardes dans le Trousseau.
 /// `ThisDeviceOnly` : ni synchronisee par iCloud, ni transferee vers un autre appareil.
 struct TrousseauCleBase {
-    private let service: String
+    let service: String
     private let compte = "cle"
 
-    /// `service` ne change qu'en test, pour ne pas toucher a la vraie cle de l'appli.
-    init(service: String = "fr.femsante.app.base") { self.service = service }
+    /// `service` ne change qu'en test. Par defaut : le vrai service dans l'appli, un service isole sous XCTest
+    /// (voir `EnvironnementApp`), pour ne jamais toucher a la vraie cle depuis un test.
+    init(service: String = EnvironnementApp.nomIsole("fr.femsante.app.base")) { self.service = service }
 
     private var requeteBase: [String: Any] {
         [kSecClass as String: kSecClassGenericPassword, kSecAttrService as String: service, kSecAttrAccount as String: compte]
@@ -56,7 +57,7 @@ enum BaseDonnees {
 
     static func dossier() throws -> URL {
         var url = try FileManager.default.url(for: .applicationSupportDirectory, in: .userDomainMask, appropriateFor: nil, create: true)
-        url.append(path: "FemSante", directoryHint: .isDirectory)
+        url.append(path: EnvironnementApp.nomIsole("FemSante"), directoryHint: .isDirectory)
         try FileManager.default.createDirectory(at: url, withIntermediateDirectories: true,
                                                 attributes: [.protectionKey: FileProtectionType.completeUntilFirstUserAuthentication])
         // Android a `allowBackup=false` : les donnees de sante ne partent pas dans iCloud.

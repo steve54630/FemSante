@@ -4,8 +4,11 @@ import Security
 /// Garde la session (jeton + compte) dans le Trousseau iOS : chiffre par le systeme, jamais dans
 /// `UserDefaults`. `ThisDeviceOnly` : pas de synchronisation iCloud ni de transfert vers un autre appareil.
 struct TrousseauSession: StockageSession {
-    private let service = "fr.femsante.app.session"
+    let service: String
     private let compte = "session"
+
+    /// Sous XCTest, un service isole par defaut : un test ne peut pas effacer la vraie session (`EnvironnementApp`).
+    init(service: String = EnvironnementApp.nomIsole("fr.femsante.app.session")) { self.service = service }
 
     private var requeteBase: [String: Any] {
         [kSecClass as String: kSecClassGenericPassword, kSecAttrService as String: service, kSecAttrAccount as String: compte]

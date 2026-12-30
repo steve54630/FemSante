@@ -13,7 +13,7 @@ final class ListeCoursesStore: ListeCoursesSource {
     private(set) var selections: [SelectionStockee]
     private(set) var coches: Set<String>
 
-    init(defaults: UserDefaults = .standard) {
+    init(defaults: UserDefaults = EnvironnementApp.preferences) {
         self.defaults = defaults
         selections = defaults.data(forKey: Self.cleSelections)
             .flatMap { try? JSONDecoder().decode([SelectionStockee].self, from: $0) } ?? []
