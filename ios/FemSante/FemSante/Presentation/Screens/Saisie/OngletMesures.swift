@@ -15,7 +15,7 @@ struct OngletMesures: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Espacement.m) {
-            Text("Mes mesures").font(Police.texte(20, gras: true, relativeTo: .title3)).accessibilityAddTraits(.isHeader)
+            TitreChamp("Mes mesures")
             Text("Le poids n'est pas l'indicateur principal : les tours (taille, hanches) reflètent mieux tes évolutions.")
                 .font(Police.texte(14, relativeTo: .footnote)).foregroundStyle(.secondary)
             ForEach(titres.indices, id: \.self) { i in
