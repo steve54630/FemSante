@@ -184,6 +184,20 @@ final class MediaTests: XCTestCase {
         XCTAssertEqual(expirations, 1, "un 401 doit renvoyer a la connexion")
     }
 
+    func testLeFluxNEstChargeQuUneFoisMemeSiLaVueReapparait() async throws {
+        final class Compteur: ServiceFlux, @unchecked Sendable {
+            var appels = 0
+            func urlDeLecture(titre: String, jeton: String?) async throws -> URL { appels += 1; return URL(string: "https://cdn.test/a.m3u8")! }
+        }
+        let flux = Compteur()
+        let vm = LectureViewModel(contenu: try XCTUnwrap(echantillon().first), flux: flux, jeton: { "t" }, sessionExpiree: {})
+        await vm.chargerSiBesoin()
+        await vm.chargerSiBesoin() // retour du plein ecran : `.task` se relance
+        XCTAssertEqual(flux.appels, 1, "recharger ferait recommencer la video")
+        await vm.charger() // « Reessayer » recharge bien
+        XCTAssertEqual(flux.appels, 2)
+    }
+
     // MARK: - Messages de lecture
 
     func testMessagesDeLectureSelonLaCause() {

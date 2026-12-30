@@ -43,7 +43,7 @@ struct LecteurMediaEcran: View {
         }
         .fondAppli()
         .navigationBarTitleDisplayMode(.inline)
-        .task { await viewModel.charger() }
+        .task { await viewModel.chargerSiBesoin() }
         .onChange(of: viewModel.etat) { _, etat in
             if case .pret(let url) = etat { lecteur.lire(url, titre: contenu.titre, ecranVerrouille: contenu.type == .audio) }
         }

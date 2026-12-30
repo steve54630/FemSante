@@ -15,6 +15,7 @@ final class LectureViewModel {
     let contenu: ContenuMedia
     private(set) var etat: Etat = .chargement
 
+    private var dejaCharge = false
     private let flux: ServiceFlux
     private let jeton: () -> String?
     private let sessionExpiree: () -> Void
@@ -24,6 +25,14 @@ final class LectureViewModel {
         self.flux = flux
         self.jeton = jeton
         self.sessionExpiree = sessionExpiree
+    }
+
+    /// Premier chargement seulement : SwiftUI relance `.task` chaque fois que la vue reapparait (retour
+    /// du plein ecran par exemple), et recharger le flux ferait recommencer la video au debut.
+    func chargerSiBesoin() async {
+        guard !dejaCharge else { return }
+        dejaCharge = true
+        await charger()
     }
 
     func charger() async {
