@@ -21,7 +21,7 @@ struct SaisieJourView: View {
             Bouton(titre: "Enregistrer les choix", style: .action, pleineLargeur: true) { viewModel.enregistrer() }
                 .padding(Espacement.l)
         }
-        .fondAppli()
+        .background(Color(.systemBackground)) // pas de vague d'accueil sur cet ecran
         .toolbar(.hidden, for: .tabBar)
         .navigationBarBackButtonHidden()
         .toolbar {
