@@ -35,7 +35,7 @@ struct ContentView: View {
     @ViewBuilder
     private func contenu(de onglet: Onglet) -> some View {
         switch onglet {
-        case .pourToi: PourToiEcran()
+        case .pourToi: PourToiEcran(services: cycle)
         case .decouvrir: DecouvrirView()
         case .calendrier: CalendrierEcran(services: cycle)
         case .compte: CompteEcran()

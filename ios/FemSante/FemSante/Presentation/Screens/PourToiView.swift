@@ -1,8 +1,8 @@
 import SwiftUI
 
 /// Onglet « Pour toi » : espace personnalise. Equivalent de `fragment_pour_toi.xml` (Android).
-/// Pour l'instant : geste du jour, bandeau incitatif, autres recommandations, etat vide.
-/// (La recette du jour et les micronutriments dependent du cycle : plus tard.)
+/// Geste du jour, bandeau incitatif, autres recommandations, etat vide. Reste a porter depuis Android : la recette du jour
+/// et les micronutriments de la phase (ils dependent du cycle ; leur selection est encore Kotlin cote Android seulement).
 struct PourToiView: View {
     var viewModel: PourToiViewModel
     var onRemplirJournal: () -> Void = {}

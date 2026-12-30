@@ -13,6 +13,9 @@ final class MediaRepository: MediaSource {
         tous().filter { $0.module == module }
     }
 
+    /// Tous les contenus des deux modules (pour retrouver celui qu'une recommandation designe par son titre).
+    func tousLesContenus() -> [ContenuMedia] { tous() }
+
     /// Fiche PDF d'une video, ou `nil` si le contenu n'en a pas ou si le fichier manque.
     func urlPdf(de contenu: ContenuMedia) -> URL? {
         contenu.aPdf ? bundle.url(forResource: contenu.titre, withExtension: "pdf") : nil
