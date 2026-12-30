@@ -1,4 +1,5 @@
 import Foundation
+import Shared
 
 /// Filtre pur du catalogue (`RecipeFilter`, Android). Combinaison **ET** de trois criteres :
 /// - categorie (`nil` = toutes) ;
@@ -21,9 +22,8 @@ enum FiltreRecettes {
         }
     }
 
+    /// Meme regle qu'Android (`PhaseSelection.matches`, `:shared`) : la phase, ou « Toutes », casse ignoree.
     private static func convient(_ recette: Recette, phase: String) -> Bool {
-        recette.phases.contains {
-            $0.caseInsensitiveCompare(phase) == .orderedSame || $0.caseInsensitiveCompare(phaseRecetteToutes) == .orderedSame
-        }
+        PhaseSelection.shared.matches(contentPhases: recette.phases, label: phase)
     }
 }

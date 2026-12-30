@@ -31,9 +31,11 @@ The UI language is **French**. The visual identity is a warm "soleil / joie" (su
   app (SwiftUI UI, Android UI unchanged). Targets `android` + `jvm` for now; iOS targets are to be
   added from a Mac.
 - **Shared code (`:shared`) today**: the recommendation engine, the cycle (`CyclePhaseCalculator`,
-  `CyclePeriodForecaster`) and the **medical report** (see "Shared medical report" below). The iOS app
-  (`ios/`) already consumes them; the Android app has not yet been switched to the cycle and report copies
-  (migration to do on Windows, see below).
+  `CyclePeriodForecaster`), the **medical report** (see "Shared medical report" below) and the **phase-based
+  selection** (`data/phase/PhaseSelection`: recipe of the day, phase micronutrients, "Ma phase" label/matching, working
+  on phase labels and returning list positions so each platform keeps its own `Recipe`/`Micronutrient` model). The iOS
+  app (`ios/`) already consumes them; the Android app has not yet been switched to its own copies of the cycle, report
+  and phase selection (migration to do on Windows: `docs/passation-ios.md` §12).
 - **Temporary build overrides** (remove when moving to AGP 9): R8 9.1.31 (root `build.gradle`,
   Kotlin 2.4 needs R8 9.1.29+) and `kotlin-metadata-jvm` 2.4.20 forced in `app/build.gradle` (Hilt
   2.57 cannot read Kotlin 2.4 metadata). Release lint warns about newer Kotlin metadata (non

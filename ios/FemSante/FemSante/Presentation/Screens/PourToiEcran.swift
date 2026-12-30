@@ -13,6 +13,8 @@ struct PourToiEcran: View {
     @State private var destination: DestinationRecommandation?
     @State private var premiumAffiche = false
     @State private var nutritionOuverte = false
+    @State private var recetteOuverte: Recette?
+    @State private var micronutrimentOuvert: Micronutriment?
     private let services: ServicesCycle
     #if DEBUG
     private let saisieDemo: SaisieDemo?
@@ -26,12 +28,12 @@ struct PourToiEcran: View {
         if UserDefaults.standard.bool(forKey: "pourToiDemo") {
             let demo = SaisieDemo()
             saisieDemo = demo
-            _viewModel = State(initialValue: PourToiViewModel(saisie: demo, catalogue: catalogue))
+            _viewModel = State(initialValue: Self.viewModel(services: services, saisie: demo, catalogue: catalogue))
             return
         }
         saisieDemo = nil
         #endif
-        _viewModel = State(initialValue: PourToiViewModel(saisie: SaisieDuJourRepository(journal: services.entreesJournal), catalogue: catalogue))
+        _viewModel = State(initialValue: Self.viewModel(services: services, saisie: SaisieDuJourRepository(journal: services.entreesJournal), catalogue: catalogue))
     }
 
     var body: some View {
@@ -50,7 +52,8 @@ struct PourToiEcran: View {
                     }
                 }
                 #endif
-                PourToiView(viewModel: viewModel, onRemplirJournal: { saisieOuverte = true }, onOuvrir: ouvrir)
+                PourToiView(viewModel: viewModel, onRemplirJournal: { saisieOuverte = true }, onOuvrir: ouvrir,
+                            onOuvrirRecette: ouvrirRecette, onOuvrirMicronutriment: ouvrirMicronutriment)
             }
             .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(isPresented: $saisieOuverte) {
@@ -69,6 +72,8 @@ struct PourToiEcran: View {
                     EmptyView() // gere par la couverture plein ecran ci-dessous
                 }
             }
+            .navigationDestination(item: $recetteOuverte) { RecetteDetailView(recette: $0) }
+            .sheet(item: $micronutrimentOuvert) { FicheMicronutrimentView(fiche: $0) }
             .sheet(isPresented: $premiumAffiche) { PremiumEcran() }
             .fullScreenCover(isPresented: $nutritionOuverte) { NutritionView(onglet: .recettes) }
         }
@@ -79,6 +84,23 @@ struct PourToiEcran: View {
             if UserDefaults.standard.bool(forKey: "ouvrirSaisieDuJour") { saisieOuverte = true }
         }
         #endif
+    }
+
+    /// La phase vient du cycle reel (calcul partage) ; `nil` sans base ou pour le profil « absent ou pilule ».
+    private static func viewModel(services: ServicesCycle, saisie: SaisieDuJourSource, catalogue: CatalogueSource) -> PourToiViewModel {
+        PourToiViewModel(
+            saisie: saisie, catalogue: catalogue,
+            recettes: RecettesRepository.partage, micronutriments: MicronutrimentsRepository.partage,
+            phase: { services.cycle.flatMap { PhaseCycleActuelle(cycle: $0, reglages: services.reglages, calcul: services.calcul).phase() } })
+    }
+
+    /// Une recette premium sans acces mene a l'ecran Premium (comme `PremiumUpsellActivity`, Android).
+    private func ouvrirRecette(_ recette: Recette) {
+        if recette.estPremium && !acces.aAcces { premiumAffiche = true } else { recetteOuverte = recette }
+    }
+
+    private func ouvrirMicronutriment(_ fiche: Micronutriment) {
+        if fiche.estPremium && !acces.aAcces { premiumAffiche = true } else { micronutrimentOuvert = fiche }
     }
 
     private func ouvrir(_ reco: Recommandation) {
