@@ -19,12 +19,16 @@ struct ChampTexte: View {
     }
 }
 
-/// Titre de section en jaune de l'appli, gras (`textColor = colorPrimary`, Android).
+/// Titre de section : bleu de l'appli, gras, avec un filet jaune dessous. Android le met en jaune (`colorPrimary`), mais
+/// le jaune sur blanc ne fait que 1,75 : 1 de contraste (le bleu : 4,24 : 1) ; le filet garde le lien avec la charte.
 struct TitreChamp: View {
     let texte: String
     init(_ texte: String) { self.texte = texte }
     var body: some View {
-        Text(texte).font(Police.texte(16, gras: true, relativeTo: .headline)).foregroundStyle(Color.jauneApp)
-            .accessibilityAddTraits(.isHeader)
+        VStack(alignment: .leading, spacing: 4) {
+            Text(texte).font(Police.texte(16, gras: true, relativeTo: .headline)).foregroundStyle(Color.bleuApp)
+                .accessibilityAddTraits(.isHeader)
+            Capsule().fill(Color.jauneApp).frame(width: 40, height: 3)
+        }
     }
 }
