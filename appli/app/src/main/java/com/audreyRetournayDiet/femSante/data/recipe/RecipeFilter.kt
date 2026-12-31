@@ -1,6 +1,7 @@
 package com.audreyRetournayDiet.femSante.data.recipe
 
-import com.audreyRetournayDiet.femSante.data.cycle.CyclePhase
+import com.audreyRetournayDiet.femSante.cycle.CyclePhase
+import com.audreyRetournayDiet.femSante.data.phase.PhaseSelection
 
 /**
  * Filtre pur du catalogue de recettes pour l'écran de navigation.
@@ -22,11 +23,11 @@ object RecipeFilter {
         currentPhase: CyclePhase?,
         phaseOnly: Boolean
     ): List<Recipe> {
-        val phaseLabel = if (phaseOnly) currentPhase.toRecipePhaseLabel() else null
+        val phaseLabel = if (phaseOnly) PhaseSelection.label(currentPhase) else null
 
         return recipes.filter { recipe ->
             (category == null || recipe.category == category) &&
-                (phaseLabel == null || recipe.matchesPhaseLabel(phaseLabel)) &&
+                (phaseLabel == null || PhaseSelection.matches(recipe.phase, phaseLabel)) &&
                 tags.all { tag -> recipe.tags.any { it.equals(tag, ignoreCase = true) } }
         }
     }

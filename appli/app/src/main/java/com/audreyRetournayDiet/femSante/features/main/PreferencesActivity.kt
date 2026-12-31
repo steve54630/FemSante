@@ -7,7 +7,7 @@ import android.widget.RadioGroup
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import com.audreyRetournayDiet.femSante.R
-import com.audreyRetournayDiet.femSante.room.type.CycleProfile
+import com.audreyRetournayDiet.femSante.cycle.CycleProfile
 import com.audreyRetournayDiet.femSante.shared.UserStore
 
 /**

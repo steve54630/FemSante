@@ -2,8 +2,9 @@ package com.audreyRetournayDiet.femSante.viewmodels.calendar
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.audreyRetournayDiet.femSante.data.cycle.CyclePeriodForecaster
+import com.audreyRetournayDiet.femSante.cycle.CyclePeriodForecaster
 import com.audreyRetournayDiet.femSante.data.report.MedicalReportBuilder
+import com.audreyRetournayDiet.femSante.data.report.MedicalReportMapper
 import com.audreyRetournayDiet.femSante.data.report.ReportFormat
 import com.audreyRetournayDiet.femSante.data.report.ReportPeriod
 import com.audreyRetournayDiet.femSante.repository.ApiResult
@@ -103,14 +104,14 @@ class CalendarViewModel @Inject constructor(
     private suspend fun computeForecast() {
         val periods = (cycleRepository.getPeriodDates(userId) as? ApiResult.Success)?.data ?: emptySet()
         val recorded = (cycleRepository.getRecordedDates(userId) as? ApiResult.Success)?.data ?: emptySet()
-        val predicted = CyclePeriodForecaster.predictPeriodDates(
-            periodDates = periods,
+        val predicted = CyclePeriodForecaster.predictPeriodDays(
+            periodDays = periods.mapTo(mutableSetOf()) { it.toEpochDay() },
             profile = userStore.getCycleProfile(),
             cycleLength = userStore.getCycleLength(),
             periodLength = userStore.getPeriodLength()
         )
         // On n'affiche pas comme "prévu" un jour déjà explicitement traité (confirmé/décoché).
-        predictedPeriodDates.value = predicted - recorded
+        predictedPeriodDates.value = predicted.mapTo(mutableSetOf()) { LocalDate.ofEpochDay(it) } - recorded
     }
 
     /**
@@ -139,10 +140,16 @@ class CalendarViewModel @Inject constructor(
         viewModelScope.launch {
             try {
                 val to = LocalDate.now()
-                val from = to.minusMonths(period.months)
+                val from = to.minusMonths(period.months.toLong())
                 val entries = (repository.getEntriesBetween(userId, from, to) as? ApiResult.Success)?.data ?: emptyList()
                 val cycleDays = (cycleRepository.getCycleDaysBetween(userId, from, to) as? ApiResult.Success)?.data ?: emptyList()
-                val report = MedicalReportBuilder.build(from, to, entries, cycleDays, userStore.getCycleProfile())
+                val report = MedicalReportBuilder.build(
+                    fromDay = from.toEpochDay(),
+                    toDay = to.toEpochDay(),
+                    entries = entries.map { MedicalReportMapper.toDayInput(it) },
+                    cycleDays = cycleDays.map { MedicalReportMapper.toCycleDayInput(it) },
+                    profile = userStore.getCycleProfile()
+                )
                 _events.emit(CalendarEvent.ReportReady(report, format))
             } catch (e: Exception) {
                 Timber.e(e, "Échec construction du récap médical")

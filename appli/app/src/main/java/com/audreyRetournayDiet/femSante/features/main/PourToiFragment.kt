@@ -14,9 +14,9 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.audreyRetournayDiet.femSante.R
-import com.audreyRetournayDiet.femSante.data.cycle.CyclePhase
+import com.audreyRetournayDiet.femSante.cycle.CyclePhase
 import com.audreyRetournayDiet.femSante.data.micronutrient.Micronutrient
-import com.audreyRetournayDiet.femSante.data.micronutrient.toMicronutrientPhaseLabel
+import com.audreyRetournayDiet.femSante.data.phase.PhaseSelection
 import com.audreyRetournayDiet.femSante.data.recipe.Recipe
 import com.audreyRetournayDiet.femSante.data.recipe.RecipeCategory
 import com.audreyRetournayDiet.femSante.data.recipe.RecipeOfDay
@@ -197,10 +197,10 @@ class PourToiFragment : Fragment() {
     /**
      * Micronutriments adaptés à la phase du cycle : la carte reste masquée si la phase est
      * inconnue ou qu'aucune fiche n'est taguée (pas de repli, contrairement à la recette du jour
-     * — cf. MicronutrientsForPhase).
+     * — cf. PhaseSelection.micronutrients).
      */
     private fun bindPhaseMicronutrients(nutrients: List<Micronutrient>, phase: CyclePhase?) {
-        val phaseLabel = phase.toMicronutrientPhaseLabel()
+        val phaseLabel = PhaseSelection.label(phase)
         if (nutrients.isEmpty() || phaseLabel == null) {
             cardPhaseMicronutrients.isVisible = false
             return

@@ -7,7 +7,7 @@ import com.audreyRetournayDiet.femSante.repository.local.DailyRepository
 import com.audreyRetournayDiet.femSante.room.dto.DailyEntryFull
 import com.audreyRetournayDiet.femSante.room.entity.CycleDayEntity
 import com.audreyRetournayDiet.femSante.room.entity.DailyEntryEntity
-import com.audreyRetournayDiet.femSante.room.type.CycleProfile
+import com.audreyRetournayDiet.femSante.cycle.CycleProfile
 import com.audreyRetournayDiet.femSante.shared.UserStore
 import com.audreyRetournayDiet.femSante.util.MainDispatcherRule
 import io.mockk.coEvery

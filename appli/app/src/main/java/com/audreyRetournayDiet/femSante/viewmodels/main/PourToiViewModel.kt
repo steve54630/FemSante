@@ -3,10 +3,9 @@ package com.audreyRetournayDiet.femSante.viewmodels.main
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.audreyRetournayDiet.femSante.data.cycle.CurrentCyclePhaseProvider
-import com.audreyRetournayDiet.femSante.data.cycle.CyclePhase
+import com.audreyRetournayDiet.femSante.cycle.CyclePhase
 import com.audreyRetournayDiet.femSante.data.micronutrient.Micronutrient
-import com.audreyRetournayDiet.femSante.data.micronutrient.MicronutrientsForPhase
-import com.audreyRetournayDiet.femSante.data.recipe.DailyRecipeSelector
+import com.audreyRetournayDiet.femSante.data.phase.PhaseSelection
 import com.audreyRetournayDiet.femSante.data.recipe.RecipeOfDay
 import com.audreyRetournayDiet.femSante.data.recommendation.ContentTagRepository
 import com.audreyRetournayDiet.femSante.data.recommendation.Recommendation
@@ -91,11 +90,17 @@ class PourToiViewModel @Inject constructor(
 
             // 4. Recette du jour, basée sur la phase du cycle (indépendante de la saisie du jour)
             val phase = phaseProvider.currentPhase(today)
-            val recipeOfDay = DailyRecipeSelector.select(recipeRepository.getAll(), phase, today)
+            val recipes = recipeRepository.getAll()
+            val recipeOfDay = PhaseSelection
+                .recipeOfDay(recipes.map { it.phase }, phase, today.toEpochDay())
+                ?.let { RecipeOfDay(recipes[it.index], it.personalized) }
 
             // 5. Micronutriments adaptés à la phase (aucun repli : phase inconnue -> liste vide,
-            // cf. MicronutrientsForPhase)
-            val phaseMicronutrients = MicronutrientsForPhase.select(micronutrientRepository.getAll(), phase)
+            // cf. PhaseSelection.micronutrients)
+            val nutrients = micronutrientRepository.getAll()
+            val phaseMicronutrients = PhaseSelection
+                .micronutrients(nutrients.map { it.phase }, phase)
+                .map { nutrients[it] }
 
             internalState.value = PourToiUiState(
                 recommendations = recos,

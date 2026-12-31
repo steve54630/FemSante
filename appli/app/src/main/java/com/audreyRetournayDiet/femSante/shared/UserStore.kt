@@ -5,7 +5,7 @@ import androidx.core.content.edit
 import androidx.security.crypto.EncryptedSharedPreferences
 import androidx.security.crypto.MasterKey
 import com.audreyRetournayDiet.femSante.data.entities.AppUser
-import com.audreyRetournayDiet.femSante.room.type.CycleProfile
+import com.audreyRetournayDiet.femSante.cycle.CycleProfile
 
 class UserStore(context: Context) {
 

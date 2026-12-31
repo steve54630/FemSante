@@ -3,11 +3,11 @@ package com.audreyRetournayDiet.femSante.viewmodels.alim
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.audreyRetournayDiet.femSante.data.cycle.CurrentCyclePhaseProvider
-import com.audreyRetournayDiet.femSante.data.cycle.CyclePhase
+import com.audreyRetournayDiet.femSante.cycle.CyclePhase
 import com.audreyRetournayDiet.femSante.data.recipe.Recipe
 import com.audreyRetournayDiet.femSante.data.recipe.RecipeCategory
 import com.audreyRetournayDiet.femSante.data.recipe.RecipeFilter
-import com.audreyRetournayDiet.femSante.data.recipe.toRecipePhaseLabel
+import com.audreyRetournayDiet.femSante.data.phase.PhaseSelection
 import com.audreyRetournayDiet.femSante.repository.local.RecipeContentRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -89,7 +89,7 @@ class RecipeBrowseViewModel @Inject constructor(
         internalState.value = RecipeBrowseUiState(
             recipes = RecipeFilter.filter(allRecipes, category, selectedTags, currentPhase, phaseOnly),
             category = category,
-            phaseAvailable = currentPhase.toRecipePhaseLabel() != null,
+            phaseAvailable = PhaseSelection.label(currentPhase) != null,
             phaseOnly = phaseOnly,
             selectedTags = selectedTags
         )

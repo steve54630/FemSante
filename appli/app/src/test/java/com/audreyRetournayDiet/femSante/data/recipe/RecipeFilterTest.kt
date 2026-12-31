@@ -1,6 +1,6 @@
 package com.audreyRetournayDiet.femSante.data.recipe
 
-import com.audreyRetournayDiet.femSante.data.cycle.CyclePhase
+import com.audreyRetournayDiet.femSante.cycle.CyclePhase
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test

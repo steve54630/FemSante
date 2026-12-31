@@ -27,6 +27,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.audreyRetournayDiet.femSante.R
 import com.audreyRetournayDiet.femSante.data.report.MedicalReport
+import com.audreyRetournayDiet.femSante.data.report.MedicalReportFormatter
 import com.audreyRetournayDiet.femSante.data.report.MedicalReportPdfGenerator
 import com.audreyRetournayDiet.femSante.data.report.MedicalReportSharer
 import com.audreyRetournayDiet.femSante.data.report.ReportFormat
@@ -166,7 +167,8 @@ class CalendarFragment : Fragment() {
             try {
                 val file = withContext(Dispatchers.IO) {
                     val target = MedicalReportSharer.newReportFile(requireContext())
-                    MedicalReportPdfGenerator().generate(report, format, target)
+                    val content = MedicalReportFormatter.format(report, format, LocalDate.now().toEpochDay())
+                    MedicalReportPdfGenerator().generate(content, target)
                 }
                 when (action) {
                     ReportAction.SHARE -> MedicalReportSharer.share(requireContext(), file)

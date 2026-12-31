@@ -96,7 +96,7 @@
         </com.google.android.material.card.MaterialCardView>
 
         <!-- Micronutriments adaptés à ta phase : masqué si la phase est inconnue (pas de repli,
-             contrairement à la recette du jour — cf. MicronutrientsForPhase) -->
+             contrairement à la recette du jour — cf. PhaseSelection.micronutrients) -->
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/cardPhaseMicronutrients"
             android:layout_width="match_parent"

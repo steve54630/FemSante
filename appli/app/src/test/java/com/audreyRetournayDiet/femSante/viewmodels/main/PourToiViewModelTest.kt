@@ -1,7 +1,7 @@
 package com.audreyRetournayDiet.femSante.viewmodels.main
 
 import com.audreyRetournayDiet.femSante.data.cycle.CurrentCyclePhaseProvider
-import com.audreyRetournayDiet.femSante.data.cycle.CyclePhase
+import com.audreyRetournayDiet.femSante.cycle.CyclePhase
 import com.audreyRetournayDiet.femSante.data.entities.AppUser
 import com.audreyRetournayDiet.femSante.data.micronutrient.Micronutrient
 import com.audreyRetournayDiet.femSante.data.micronutrient.NutrientGroup

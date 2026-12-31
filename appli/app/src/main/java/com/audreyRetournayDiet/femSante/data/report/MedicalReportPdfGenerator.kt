@@ -6,17 +6,13 @@ import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.Typeface
 import android.graphics.pdf.PdfDocument
-import com.audreyRetournayDiet.femSante.room.type.CycleProfile
-import com.audreyRetournayDiet.femSante.room.type.PainZone
 import timber.log.Timber
 import java.io.File
 import java.io.FileOutputStream
-import java.time.LocalDate
-import java.time.format.DateTimeFormatter
-import java.util.Locale
 
 /**
- * Génère le PDF du récap médical à partir d'un [MedicalReport] déjà agrégé.
+ * Dessine le PDF du récap médical à partir d'un [ReportDocument] : les chiffres et les phrases
+ * viennent de `:shared` (communs avec iOS), ici on ne fait que la mise en page.
  *
  * Utilise [PdfDocument] natif (aucune dépendance externe). Le rendu est volontairement
  * **sobre et clinique** (noir sur blanc), distinct de la charte « soleil » de l'app : le
@@ -31,20 +27,15 @@ class MedicalReportPdfGenerator {
     /**
      * Écrit le PDF dans [outputFile] et le retourne. Le dossier parent est créé au besoin.
      */
-    fun generate(report: MedicalReport, format: ReportFormat, outputFile: File): File {
+    fun generate(content: ReportDocument, outputFile: File): File {
         outputFile.parentFile?.mkdirs()
 
         val document = PdfDocument()
-        val writer = PageWriter(document)
+        val writer = PageWriter(document, content.footer)
 
-        drawHeader(writer, report)
-        drawCycleSection(writer, report.cycle)
-        drawSymptomsSection(writer, report.symptoms)
-        drawSleepSection(writer, report.sleep)
-        drawMeasuresSection(writer, report.measurements)
-        if (format == ReportFormat.SUMMARY_AND_JOURNAL) {
-            drawJournalSection(writer, report.days)
-        }
+        drawHeader(writer, content)
+        content.sections.forEach { drawSection(writer, it) }
+        content.journal?.let { drawJournal(writer, it) }
 
         writer.finish()
 
@@ -54,146 +45,39 @@ class MedicalReportPdfGenerator {
         return outputFile
     }
 
-    private fun drawHeader(w: PageWriter, report: MedicalReport) {
-        w.text("Récap de suivi", titlePaint)
+    private fun drawHeader(w: PageWriter, content: ReportDocument) {
+        w.text(content.title, titlePaint)
         w.gap(4f)
-        w.text("Période du ${report.from.format(dateFormat)} au ${report.to.format(dateFormat)}", subtitlePaint)
-        w.text("Généré le ${LocalDate.now().format(dateFormat)}", subtitlePaint)
+        w.text(content.periodLine, subtitlePaint)
+        w.text(content.generatedLine, subtitlePaint)
         w.gap(16f)
     }
 
-    private fun drawCycleSection(w: PageWriter, cycle: CycleSummary) {
-        w.section("Cycle")
-        w.field("Profil déclaré", cycleProfileLabel(cycle.profile))
-        w.field("Jours de règles enregistrés", cycle.periodDaysCount.toString())
-        w.field("Débuts de règles", cycle.periodStartsCount.toString())
-        w.field(
-            "Longueur moyenne du cycle",
-            cycle.averageCycleLength?.let { "$it jours" } ?: "non calculable (moins de 2 débuts)"
-        )
-        w.gap(14f)
-    }
-
-    private fun drawSymptomsSection(w: PageWriter, s: SymptomSummary) {
-        w.section("Symptômes")
-        w.field("Jours de journal renseignés", s.loggedDaysCount.toString())
-        w.field("Douleur moyenne", s.averagePain?.let { String.format(Locale.FRANCE, "%.1f/10", it) } ?: "—")
-        w.field("Douleur maximale", s.maxPain?.let { "$it/10" } ?: "—")
-        w.field(
-            "Zones les plus fréquentes",
-            if (s.topPainZones.isEmpty()) "—"
-            else s.topPainZones.joinToString(", ") { (zone, count) -> "${painZoneLabel(zone)} ($count j)" }
-        )
-        w.field("Jours avec nausées", s.nauseaDaysCount.toString())
-        w.field("Jours avec constipation", s.constipationDaysCount.toString())
-        w.field("Jours avec diarrhée", s.diarrheaDaysCount.toString())
-        w.field("Jours avec prise de médicament", s.medicationDaysCount.toString())
-        w.gap(14f)
-    }
-
-    private fun drawSleepSection(w: PageWriter, sleep: SleepSummary) {
-        w.section("Sommeil")
-        w.field("Nuits renseignées", sleep.loggedNights.toString())
-        w.field("Durée moyenne de sommeil", sleep.averageDurationMinutes?.let { formatDuration(it) } ?: "—")
-        w.gap(14f)
-    }
-
-    private fun drawMeasuresSection(w: PageWriter, m: MeasurementSummary) {
-        w.section("Mesures (évolution)")
-        if (m.trends.isEmpty()) {
-            w.field("Mesures", "aucune mesure sur la période")
-        } else {
-            m.trends.forEach { t ->
-                val unit = metricUnit(t.metric)
-                val value = "${num(t.firstValue)} $unit (${t.firstDate.format(dateFormat)}) → " +
-                    "${num(t.lastValue)} $unit (${t.lastDate.format(dateFormat)}), ${deltaText(t.lastValue - t.firstValue, unit)}"
-                w.field(metricLabel(t.metric), value)
-                // Une courbe n'a de sens qu'à partir de 3 points (2 points = segment droit).
-                if (t.points.size >= 3) w.sparkline(t.points)
-            }
+    private fun drawSection(w: PageWriter, section: ReportSection) {
+        w.section(section.title)
+        section.fields.forEach { field ->
+            w.field(field.label, field.value)
+            if (field.chartPoints.isNotEmpty()) w.sparkline(field.chartPoints)
         }
         w.gap(14f)
     }
 
-    private fun drawJournalSection(w: PageWriter, days: List<DayLine>) {
-        w.section("Journal jour par jour")
-        if (days.isEmpty()) {
-            w.wrapped("Aucune saisie sur la période.", valuePaint)
-            return
-        }
-        for (day in days) {
-            drawDayLine(w, day)
-        }
+    private fun drawJournal(w: PageWriter, journal: ReportJournal) {
+        w.section(journal.title)
+        journal.emptyText?.let { w.wrapped(it, valuePaint) }
+        journal.days.forEach { drawDay(w, it) }
     }
 
-    private fun drawDayLine(w: PageWriter, day: DayLine) {
-        val parts = mutableListOf<String>()
-        day.painLevel?.let { parts.add("douleur ${it}/10") }
-        if (day.zones.isNotEmpty()) parts.add(day.zones.joinToString(", ") { painZoneLabel(it) })
-        if (day.isPeriod) parts.add("règles")
-        if (day.nausea) parts.add("nausées")
-        day.sleepDurationMinutes?.let { parts.add("sommeil ${formatDuration(it)}") }
-        val summary = if (parts.isEmpty()) "—" else parts.joinToString(" · ")
-
-        // Le transit a sa propre ligne indentée (le résumé ne passe pas à la ligne et déborderait).
-        val transitLines = day.transit?.let { wrapLines("Transit : $it", notesPaint, CONTENT_WIDTH - 16f) } ?: emptyList()
+    private fun drawDay(w: PageWriter, day: ReportJournalDay) {
+        // Le transit et les notes ont leurs lignes indentées (le résumé ne passe pas à la ligne).
+        val detailLines = day.details.flatMap { wrapLines(it, notesPaint, CONTENT_WIDTH - 16f) }
 
         // On garde une ligne (date + résumé) solidaire de ses lignes de détail éventuelles.
-        val notesLines = day.notes?.takeIf { it.isNotBlank() }
-            ?.let { wrapLines("Notes : $it", notesPaint, CONTENT_WIDTH - 16f) } ?: emptyList()
-        w.ensureSpace(LINE_HEIGHT + (transitLines.size + notesLines.size) * NOTE_LINE_HEIGHT + 6f)
+        w.ensureSpace(LINE_HEIGHT + detailLines.size * NOTE_LINE_HEIGHT + 6f)
 
-        w.text("${day.date.format(dayFormat)} — $summary", valuePaint)
-        transitLines.forEach { w.indentedText(it, notesPaint, 16f) }
-        notesLines.forEach { w.indentedText(it, notesPaint, 16f) }
+        w.text(day.headline, valuePaint)
+        detailLines.forEach { w.indentedText(it, notesPaint, 16f) }
         w.gap(6f)
-    }
-
-    // --- Libellés français (restent alignés sur strings.xml : zone_*, cycle_profile_*) ---
-
-    private fun cycleProfileLabel(profile: CycleProfile): String = when (profile) {
-        CycleProfile.REGULIER -> "Réguliers"
-        CycleProfile.IRREGULIER -> "Irréguliers"
-        CycleProfile.ABSENT_OU_PILULE -> "Absents ou sous pilule"
-    }
-
-    private fun painZoneLabel(zone: PainZone): String = when (zone) {
-        PainZone.BASSIN -> "Bassin"
-        PainZone.LOMBAIRES -> "Lombaires"
-        PainZone.SEINS -> "Seins"
-        PainZone.TETE -> "Tête"
-        PainZone.ABDOMEN -> "Abdomen"
-        PainZone.BRAS -> "Bras"
-        PainZone.CUISSES -> "Cuisses"
-        PainZone.HAUT_DOS -> "Haut du dos"
-        PainZone.JAMBES -> "Jambes"
-        PainZone.AUTRE -> "Autre"
-    }
-
-    private fun formatDuration(minutes: Int): String =
-        "${minutes / 60} h ${String.format(Locale.FRANCE, "%02d", minutes % 60)}"
-
-    private fun metricLabel(metric: MeasurementMetric): String = when (metric) {
-        MeasurementMetric.WEIGHT -> "Poids"
-        MeasurementMetric.WAIST -> "Tour de taille"
-        MeasurementMetric.HIPS -> "Tour de hanches"
-        MeasurementMetric.THIGHS -> "Tour de cuisses"
-        MeasurementMetric.CHEST -> "Tour de poitrine"
-        MeasurementMetric.ARMS -> "Tour de bras"
-    }
-
-    private fun metricUnit(metric: MeasurementMetric): String =
-        if (metric == MeasurementMetric.WEIGHT) "kg" else "cm"
-
-    private fun num(value: Double): String =
-        if (value % 1.0 == 0.0) value.toInt().toString() else String.format(Locale.FRANCE, "%.1f", value)
-
-    /** Variation lisible : "+2 kg", "-3 cm", ou "stable". */
-    private fun deltaText(delta: Double, unit: String): String {
-        if (delta == 0.0) return "stable"
-        val magnitude = if (delta < 0) -delta else delta
-        val sign = if (delta > 0) "+" else "-"
-        return "$sign${num(magnitude)} $unit"
     }
 
     // --- Word-wrap manuel (mesuré au Paint) ---
@@ -219,7 +103,7 @@ class MedicalReportPdfGenerator {
      * Curseur de dessin gérant la pagination : dépose le texte de haut en bas et ouvre une
      * nouvelle page dès que l'espace manque, avec un pied de page sur chaque feuille.
      */
-    private inner class PageWriter(private val document: PdfDocument) {
+    private inner class PageWriter(private val document: PdfDocument, private val footer: String) {
         private var pageNumber = 0
         private lateinit var page: PdfDocument.Page
         private lateinit var canvas: Canvas
@@ -254,7 +138,7 @@ class MedicalReportPdfGenerator {
             }
             canvas.drawPath(wave, orangePaint)
             canvas.drawRect(0f, bandTop, width, PAGE_HEIGHT.toFloat(), bluePaint)
-            canvas.drawText("Généré par FemSanté", MARGIN_LEFT, PAGE_HEIGHT - 13f, brandFooterPaint)
+            canvas.drawText(footer, MARGIN_LEFT, PAGE_HEIGHT - 13f, brandFooterPaint)
         }
 
         fun ensureSpace(needed: Float) {
@@ -311,7 +195,7 @@ class MedicalReportPdfGenerator {
         }
 
         /** Petit graphe (sparkline) d'une mesure : ligne + points d'extrémité. */
-        fun sparkline(points: List<MeasurePoint>) {
+        fun sparkline(values: List<Double>) {
             val chartHeight = 46f
             ensureSpace(chartHeight + LINE_HEIGHT + 6f)
             val left = MARGIN_LEFT + 8f
@@ -319,23 +203,22 @@ class MedicalReportPdfGenerator {
             val top = y
             val bottom = y + chartHeight
 
-            val values = points.map { it.value }
             var minV = values.minOrNull()!!
             var maxV = values.maxOrNull()!!
             if (minV == maxV) { minV -= 1.0; maxV += 1.0 }
 
-            fun xAt(i: Int): Float = left + (right - left) * i / (points.size - 1)
+            fun xAt(i: Int): Float = left + (right - left) * i / (values.size - 1)
             fun yAt(v: Double): Float = bottom - ((v - minV) / (maxV - minV) * (bottom - top)).toFloat()
 
             canvas.drawLine(left, bottom, right, bottom, sparkGuidePaint)
             val path = Path()
-            points.forEachIndexed { i, p ->
-                val x = xAt(i); val py = yAt(p.value)
+            values.forEachIndexed { i, value ->
+                val x = xAt(i); val py = yAt(value)
                 if (i == 0) path.moveTo(x, py) else path.lineTo(x, py)
             }
             canvas.drawPath(path, sparkLinePaint)
-            canvas.drawCircle(xAt(0), yAt(points.first().value), 2.5f, sparkDotPaint)
-            canvas.drawCircle(xAt(points.size - 1), yAt(points.last().value), 2.5f, sparkDotPaint)
+            canvas.drawCircle(xAt(0), yAt(values.first()), 2.5f, sparkDotPaint)
+            canvas.drawCircle(xAt(values.size - 1), yAt(values.last()), 2.5f, sparkDotPaint)
 
             // Saute une ligne sous le graphe pour ne pas coller au texte suivant.
             y = bottom + LINE_HEIGHT + 6f
@@ -357,9 +240,6 @@ class MedicalReportPdfGenerator {
         const val LABEL_WIDTH = 220f
         const val LINE_HEIGHT = 18f
         const val NOTE_LINE_HEIGHT = 15f
-
-        val dateFormat: DateTimeFormatter = DateTimeFormatter.ofPattern("dd/MM/yyyy", Locale.FRANCE)
-        val dayFormat: DateTimeFormatter = DateTimeFormatter.ofPattern("EEE dd/MM", Locale.FRANCE)
 
         val titlePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = Color.BLACK; textSize = 22f; typeface = Typeface.DEFAULT_BOLD

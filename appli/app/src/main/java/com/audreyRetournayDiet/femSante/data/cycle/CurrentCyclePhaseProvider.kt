@@ -1,5 +1,7 @@
 package com.audreyRetournayDiet.femSante.data.cycle
 
+import com.audreyRetournayDiet.femSante.cycle.CyclePhase
+import com.audreyRetournayDiet.femSante.cycle.CyclePhaseCalculator
 import com.audreyRetournayDiet.femSante.repository.ApiResult
 import com.audreyRetournayDiet.femSante.repository.local.CycleRepository
 import com.audreyRetournayDiet.femSante.shared.UserStore
@@ -25,8 +27,8 @@ class CurrentCyclePhaseProvider @Inject constructor(
         val userId = userStore.getUser()?.id ?: ""
         val periodDates = (cycleRepository.getPeriodDates(userId) as? ApiResult.Success)?.data ?: emptySet()
         return CyclePhaseCalculator.calculate(
-            periodDates = periodDates,
-            target = date,
+            periodDays = periodDates.mapTo(mutableSetOf()) { it.toEpochDay() },
+            target = date.toEpochDay(),
             profile = userStore.getCycleProfile(),
             cycleLength = userStore.getCycleLength(),
             periodLength = userStore.getPeriodLength()
