@@ -22,7 +22,7 @@ d'IA, pas de tracking tiers. Il y a des **délais de production** (date à préc
 - Présenter un plan et attendre sa validation avant une fonctionnalité qui touche plusieurs
   fichiers.
 - Steve lance lui-même les tests. Demander avant de pousser, fusionner ou supprimer une branche.
-- **Branches** : Android sur `android-project` (PC), iOS sur `feature/ios-projet` (Mac). `develop` est la
+- **Branches** : Android sur `feature/android-project` (PC), iOS sur `feature/ios-projet` (Mac). `develop` est la
   référence, ne reçoit que du travail testé, et c'est par elle que chaque poste récupère le travail de l'autre
   (`git pull` sur `develop`, puis fusion dans sa branche). `master` = production. Après une modification de
   `appli/shared`, vérifier aussi la compilation iOS. Détail dans `CLAUDE.md` § « Branches ».
@@ -54,7 +54,8 @@ d'IA, pas de tracking tiers. Il y a des **délais de production** (date à préc
 - Compte développeur Apple en place.
 - Suppression de compte (exigée par Apple et Google) : l'API est en production. Il reste l'écran iOS.
 
-**Jamais fait** : aucune compilation pour iOS.
+**Depuis** : cibles iOS ajoutées à `:shared` et application SwiftUI dans `ios/` (état au §10, échanges entre
+postes au §13).
 
 ## 5. Machine et matériel
 
@@ -192,20 +193,19 @@ une fois la suppression de compte faite (exigée à la publication). C'est la vo
 
 ## 12. Plan de reprise sur Android (PC Windows)
 
-Le code partagé existe dans `:shared` et iOS l'utilise déjà ; **Android garde encore ses copies**, qui restent
-valables tant qu'on ne les remplace pas. Les étapes sont indépendantes : on peut s'arrêter après n'importe laquelle.
-Ordre conseillé, une case par étape :
+Android et iOS utilisent le code de `:shared`. Les étapes 1 à 4 sont faites et les tests passent (§13).
+Une case par étape :
 
-- [ ] **1. Lancer `:shared:jvmTest`** (jamais exécuté sur ce code : `MedicalReportTest`, `PhaseSelectionTest`). Corriger
+- [x] **1. Lancer `:shared:jvmTest`** (jamais exécuté sur ce code : `MedicalReportTest`, `PhaseSelectionTest`). Corriger
       avant d'aller plus loin.
-- [ ] **2. Récap médical** : mapper `DailyEntryFull` → `ReportDayInput` et `CycleDayEntity` → `ReportCycleDayInput`
+- [x] **2. Récap médical** (fait et tests passés le 2026-12-31) : mapper `DailyEntryFull` → `ReportDayInput` et `CycleDayEntity` → `ReportCycleDayInput`
       (`date` millis → `LocalDate.toEpochDay()`), appeler `MedicalReportBuilder.build` + `MedicalReportFormatter.format`,
       faire dessiner le `ReportDocument` par `MedicalReportPdfGenerator`, puis supprimer l'ancien
       `data/report/MedicalReportBuilder`, ses libellés et `MedicalReportBuilderTest` (ses cas vivent dans `:shared`).
       Détail dans `CLAUDE.md` § « Shared medical report ».
-- [ ] **3. Cycle** : remplacer `data/cycle/CyclePhaseCalculator` et `CyclePeriodForecaster` par ceux de `:shared`
-      (même package `cycle`), garder `shared/testdata/cycle_cases.json` comme référence commune.
-- [ ] **4. Recette du jour et micronutriments de la phase** (`:shared`, `PhaseSelection`) :
+- [x] **3. Cycle** (fait et tests passés le 2026-12-31) : remplacer `data/cycle/CyclePhaseCalculator` et `CyclePeriodForecaster` par ceux de `:shared`
+      (attention : Android est dans `data.cycle`, `:shared` dans `cycle`, les imports changent), garder `shared/testdata/cycle_cases.json` comme référence commune.
+- [x] **4. Recette du jour et micronutriments de la phase** (`:shared`, `PhaseSelection`, fait et tests passés le 2026-12-31) :
   - `DailyRecipeSelector.select` → `PhaseSelection.recipeOfDay(recipes.map { it.phase }, phase, date.toEpochDay())`,
     puis `recipes[pick.index]` et `pick.personalized` ;
   - `MicronutrientsForPhase.select` → `PhaseSelection.micronutrients(nutrients.map { it.phase }, phase).map { nutrients[it] }` ;
@@ -215,7 +215,17 @@ Ordre conseillé, une case par étape :
     `PhaseSelectionTest`). `RECIPE_PHASE_ALL` et `MICRONUTRIENT_PHASE_ALL` valent `PhaseSelection.ALL_PHASES`.
 - [ ] **5. Release signée** après chaque étape touchant la toolchain ou les dépendances (surcharge R8), puis
       `versionCode` / `versionName` si c'est une mise à jour majeure.
-- [ ] **6. Clé de base perdue** (§ 11, dernier point) : décider avec Audrey.
+- [ ] **6. Clé de base perdue** (§ 11, dernier point) : **après la publication de la 1.6** (décidé le 2026-12-31).
+  - Reprendre sur Android le message iOS validé par Audrey (`BaseReinitialiseeView`), mot pour mot.
+  - Ce qui est commun reste commun : textes et suffixe `.illisible-…` dans `:shared`, lus aussi par iOS. La
+    détection (Keystore / Trousseau, SQLCipher), l'écran et le drapeau « à annoncer » restent propres à chaque appli.
+  - Ne repartir de zéro que si la clé est illisible ou si SQLCipher répond « ce n'est pas une base » ; toute autre
+    erreur (migration, disque plein) reste une erreur.
+  - Parades : réessayer au lancement suivant avant de conclure ; ne jamais supprimer l'ancien fichier ; ne recréer le
+    coffre de la clé qu'après deux échecs, avec une copie du fichier de préférences ; effacer les fichiers mis de
+    côté à la suppression du compte ; afficher l'annonce avant l'invitation du cycle.
+  - Limites : données non récupérées ; panne du Keystore non reproductible (simulée avec une mauvaise clé) ; une base
+    abîmée serait aussi mise de côté ; vérifier la compilation iOS sur le Mac.
 
 **Fonctionnement côté iOS à connaître** (pour garder les deux alignées) :
 - « Pour toi » lit la vraie saisie du jour (`SaisieDuJourRepository`). `isEmotionallyDifficultDay` vaut toujours
@@ -223,3 +233,30 @@ Ordre conseillé, une case par étape :
 - Un média, une recette ou un micronutriment **premium sans accès** ouvre l'écran Premium dès le toucher sur iOS ;
   Android laisse le serveur répondre 403 pour les médias. À aligner si l'on veut le même comportement.
 - Un contenu recommandé absent du catalogue est ignoré sans message, comme `RecommendationLauncher`.
+
+## 13. Passation PC → Mac (2026-12-31)
+
+**Fait sur le PC**
+
+- Branches : `feature/android-project` (PC), `feature/ios-projet` (Mac), `develop` en référence testée, `master` en
+  production. Règles dans `CLAUDE.md` § « Branches ».
+- Étape 2 du §12 : Android utilise le récap médical de `:shared` (`MedicalReportMapper`, générateur PDF réduit à la
+  mise en page, ancien modèle et ancien calcul supprimés).
+- Étapes 3 et 4 du §12 : Android utilise le calcul du cycle et le choix des contenus par phase de `:shared`. Les
+  copies Android et leurs tests sont supprimés. `RecipeOfDay` reste dans l'appli (`data.recipe`).
+- Aperçu du récap avant partage ou enregistrement (`ReportPreviewActivity`), comme `ApercuRecapView` sur iOS. Fait, à
+  essayer sur téléphone. Contrairement aux PDF de contenu, les captures d'écran n'y sont pas bloquées.
+
+**Problème corrigé, à retenir** : `:shared` déclarait 12 classes de même nom et même package (`data.report`) que
+l'appli Android. `assembleDebug` passait sans rien signaler, et `:shared:jvmTest` ne pouvait pas le voir. Avant
+d'ajouter dans `:shared` une classe qui existe déjà dans `appli/app`, remplacer la version Android **dans le même
+travail**, ou changer de nom ou de package. Un changement dans `:shared` n'est « testé » qu'après les tests des
+deux applis.
+
+**À faire sur le Mac après récupération de `develop`**
+
+1. `git checkout develop && git pull`, puis fusionner `develop` dans `feature/ios-projet`.
+2. Lancer `:shared:jvmTest` et les tests iOS. Les étapes 2 à 4 n'ont pas modifié `:shared` : un échec viendrait
+   d'ailleurs.
+
+**Côté PC, ensuite** : vérifications sur téléphone, release signée, puis release 1.6.

@@ -34,8 +34,8 @@ The UI language is **French**. The visual identity is a warm "soleil / joie" (su
   `CyclePeriodForecaster`), the **medical report** (see "Shared medical report" below) and the **phase-based
   selection** (`data/phase/PhaseSelection`: recipe of the day, phase micronutrients, "Ma phase" label/matching, working
   on phase labels and returning list positions so each platform keeps its own `Recipe`/`Micronutrient` model). The iOS
-  app (`ios/`) already consumes them; the Android app has not yet been switched to its own copies of the cycle, report
-  and phase selection (migration to do on Windows: `docs/passation-ios.md` §12).
+  app (`ios/`) and the Android app both consume them: do not re-create an Android copy (see
+  `docs/passation-ios.md` §13).
 - **Temporary build overrides** (remove when moving to AGP 9): R8 9.1.31 (root `build.gradle`,
   Kotlin 2.4 needs R8 9.1.29+) and `kotlin-metadata-jvm` 2.4.20 forced in `app/build.gradle` (Hilt
   2.57 cannot read Kotlin 2.4 metadata). Release lint warns about newer Kotlin metadata (non
@@ -90,7 +90,7 @@ viewers), `di/`.
   `nutrient_interactions.json`, and `content_tags.json` (the journal↔content tagging table for the
   "Pour toi" recommendation engine). Each has an **isolated pure parser** (`*JsonParser`, Gson +
   `TypeToken`) feeding a **`@Singleton` repository** that lazy-loads the asset once. Pure logic
-  (`RecommendationEngine`, `*Filter`, `DailyRecipeSelector`) takes the catalogue **as a parameter**
+  (`RecommendationEngine`, `*Filter`, `PhaseSelection`) takes the catalogue **as a parameter**
   — it never reaches into a hard-coded table. Goal: the app skeleton runs without data (empty
   catalogue = graceful fallback), and the source can move to the API by swapping only the repository.
   When adding catalogue content, extend the JSON — do not reintroduce Kotlin `object` tables.
@@ -124,7 +124,7 @@ viewers), `di/`.
 
 | Branch | Role |
 |---|---|
-| `android-project` | Android work (Windows PC) |
+| `feature/android-project` | Android work (Windows PC) |
 | `feature/ios-projet` | iOS work (Mac) |
 | `develop` | Reference branch: **only tested work**. Each platform branch picks up the other's work from here. |
 | `master` | Production: the version published to users. |
@@ -161,11 +161,9 @@ Rules that came with it:
   API (e.g. `toSortedSet`, `String.format`) compiles on JVM but breaks the iOS build. Building the iOS app in
   Xcode (or `:shared:compileKotlinIosSimulatorArm64`) catches it.
 
-**Not done yet (Android, to do on Windows):** the Android app still uses its own `data/report/MedicalReportBuilder`
-and `MedicalReportPdfGenerator` with Room types. Switching it over means: map `DailyEntryFull` →
-`ReportDayInput` and `CycleDayEntity` → `ReportCycleDayInput` (`date` millis → `LocalDate.toEpochDay()`), call
-`MedicalReportBuilder.build` + `MedicalReportFormatter.format`, make the PDF generator draw the `ReportDocument`,
-then delete the duplicated builder, its labels and `MedicalReportBuilderTest` (its cases now live in `:shared`).
+**Android uses it too:** `MedicalReportMapper` (in `:app`) converts Room rows to `ReportDayInput` /
+`ReportCycleDayInput`, and `MedicalReportPdfGenerator` only draws the `ReportDocument`. Never re-create in `:app` a
+class with the same name and package as one in `:shared`: the debug build does not report the duplicate.
 `BristolType` / `transitText` stay in `:app` for the daily summary until they too are moved.
 
 ## Build, run, test
@@ -176,7 +174,7 @@ then delete the duplicated builder, its labels and `MedicalReportBuilderTest` (i
    - `JFROG_USER` / `JFROG_PASSWORD` (private Cardinal/PayPal SDK Maven repo; can also be env vars)
 2. Build/run from Android Studio, or `./gradlew :app:assembleDebug` in `appli/` (command-line
    builds were validated with JDK 21).
-3. **Tests**: pure-logic objects (`RecipeFilter`, `*JsonParser`, `DailyRecipeSelector`,
+3. **Tests**: pure-logic objects (`RecipeFilter`, `*JsonParser`, `PhaseSelection` (in `:shared`),
    `ShoppingListBuilder`, `MediaFilter`, `MicronutrientFilter`, `RecommendationEngine`…) are
    unit-tested on the JVM. Tests load **dedicated mini-fixtures** from `src/test/resources/`
    (`*_sample.json`, via `javaClass.getResourceAsStream("/…")`) — **never** the production
