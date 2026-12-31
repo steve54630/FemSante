@@ -5,7 +5,6 @@ import android.content.Intent
 import android.content.res.ColorStateList
 import android.graphics.Color
 import android.graphics.Typeface
-import android.net.Uri
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -15,7 +14,6 @@ import android.widget.LinearLayout
 import android.widget.RadioGroup
 import android.widget.TextView
 import android.widget.Toast
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.core.content.ContextCompat
 import androidx.core.view.isNotEmpty
@@ -48,7 +46,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import timber.log.Timber
-import java.io.File
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.YearMonth
@@ -74,18 +71,6 @@ class CalendarFragment : Fragment() {
     private lateinit var userStore: UserStore
 
     private val viewModel: CalendarViewModel by viewModels()
-
-    /** Ce que l'utilisatrice veut faire du récap une fois généré : partager ou enregistrer. */
-    private enum class ReportAction { SHARE, SAVE }
-    private var pendingAction = ReportAction.SHARE
-
-    /** PDF en attente d'écriture vers l'emplacement choisi (flux « Enregistrer »). */
-    private var pendingSaveFile: File? = null
-
-    /** Sélecteur d'emplacement système (SAF) pour enregistrer le PDF sur l'appareil. */
-    private val saveDocumentLauncher = registerForActivityResult(
-        ActivityResultContracts.CreateDocument("application/pdf")
-    ) { uri -> onSaveLocationPicked(uri) }
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -135,7 +120,7 @@ class CalendarFragment : Fragment() {
         val groupPeriod = dialogView.findViewById<RadioGroup>(R.id.groupPeriod)
         val groupFormat = dialogView.findViewById<RadioGroup>(R.id.groupFormat)
 
-        fun requestReport(action: ReportAction) {
+        fun requestReport() {
             val period = when (groupPeriod.checkedRadioButtonId) {
                 R.id.periodOne -> ReportPeriod.ONE_MONTH
                 R.id.periodSix -> ReportPeriod.SIX_MONTHS
@@ -143,26 +128,22 @@ class CalendarFragment : Fragment() {
             }
             val format = if (groupFormat.checkedRadioButtonId == R.id.formatJournal)
                 ReportFormat.SUMMARY_AND_JOURNAL else ReportFormat.SUMMARY_ONLY
-            pendingAction = action
             viewModel.buildMedicalReport(period, format)
         }
 
         AlertDialog.Builder(requireContext())
             .setTitle(R.string.report_dialog_title)
             .setView(dialogView)
-            .setPositiveButton(R.string.report_share) { _, _ -> requestReport(ReportAction.SHARE) }
-            .setNeutralButton(R.string.report_save) { _, _ -> requestReport(ReportAction.SAVE) }
+            .setPositiveButton(R.string.report_preview) { _, _ -> requestReport() }
             .setNegativeButton(R.string.report_cancel, null)
             .show()
     }
 
     /**
-     * Génère le PDF (hors thread principal) dans le cache privé, puis selon le choix de
-     * l'utilisatrice : ouvre le sélecteur de partage, ou le sélecteur d'emplacement pour
-     * enregistrer une copie sur l'appareil.
+     * Génère le PDF (hors thread principal) dans le cache privé, puis ouvre son aperçu : le partage
+     * et l'enregistrement se font depuis cet écran.
      */
     private fun handleReportReady(report: MedicalReport, format: ReportFormat) {
-        val action = pendingAction
         viewLifecycleOwner.lifecycleScope.launch {
             try {
                 val file = withContext(Dispatchers.IO) {
@@ -170,33 +151,11 @@ class CalendarFragment : Fragment() {
                     val content = MedicalReportFormatter.format(report, format, LocalDate.now().toEpochDay())
                     MedicalReportPdfGenerator().generate(content, target)
                 }
-                when (action) {
-                    ReportAction.SHARE -> MedicalReportSharer.share(requireContext(), file)
-                    ReportAction.SAVE -> {
-                        pendingSaveFile = file
-                        saveDocumentLauncher.launch(file.name)
-                    }
-                }
+                startActivity(ReportPreviewActivity.intent(requireContext(), file))
             } catch (e: Exception) {
                 Timber.e(e, "Échec génération du récap médical")
                 Toast.makeText(requireContext(), R.string.report_error, Toast.LENGTH_SHORT).show()
             }
-        }
-    }
-
-    /** Copie le PDF généré vers l'emplacement choisi par l'utilisatrice (ou ignore si annulé). */
-    private fun onSaveLocationPicked(uri: Uri?) {
-        val file = pendingSaveFile
-        pendingSaveFile = null
-        if (uri == null || file == null) return
-        try {
-            requireContext().contentResolver.openOutputStream(uri)?.use { out ->
-                file.inputStream().use { it.copyTo(out) }
-            }
-            Toast.makeText(requireContext(), R.string.report_saved, Toast.LENGTH_SHORT).show()
-        } catch (e: Exception) {
-            Timber.e(e, "Échec enregistrement du récap médical")
-            Toast.makeText(requireContext(), R.string.report_error, Toast.LENGTH_SHORT).show()
         }
     }
 

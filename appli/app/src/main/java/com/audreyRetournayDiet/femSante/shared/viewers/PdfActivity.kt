@@ -1,14 +1,8 @@
 package com.audreyRetournayDiet.femSante.shared.viewers
 
 import android.graphics.Bitmap
-import android.graphics.Color
-import android.graphics.pdf.PdfRenderer
 import android.os.Bundle
-import android.os.ParcelFileDescriptor
-import android.view.LayoutInflater
-import android.view.ViewGroup
 import android.view.WindowManager.LayoutParams
-import android.widget.ImageView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
@@ -34,8 +28,6 @@ import java.io.File
 class PdfActivity : AppCompatActivity() {
 
     private lateinit var alert: LoadingAlert
-    private var renderer: PdfRenderer? = null
-    private var fileDescriptor: ParcelFileDescriptor? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -67,54 +59,17 @@ class PdfActivity : AppCompatActivity() {
         }
     }
 
-    /**
-     * Copie l'asset vers le cache (PdfRenderer exige un [ParcelFileDescriptor] sur un vrai
-     * fichier), puis rend chaque page en bitmap à la largeur de l'écran.
-     */
+    /** Copie l'asset vers le cache (PdfRenderer exige un vrai fichier), puis rend les pages. */
     private fun renderPages(assetName: String): List<Bitmap> {
         val cacheFile = File(cacheDir, assetName)
         assets.open(assetName).use { input ->
             cacheFile.outputStream().use { output -> input.copyTo(output) }
         }
-
-        val pfd = ParcelFileDescriptor.open(cacheFile, ParcelFileDescriptor.MODE_READ_ONLY)
-        fileDescriptor = pfd
-        val pdfRenderer = PdfRenderer(pfd)
-        renderer = pdfRenderer
-
-        val displayWidth = resources.displayMetrics.widthPixels
-        return (0 until pdfRenderer.pageCount).map { index ->
-            pdfRenderer.openPage(index).use { page ->
-                val scale = displayWidth.toFloat() / page.width
-                val bitmap = Bitmap.createBitmap(displayWidth, (page.height * scale).toInt(), Bitmap.Config.ARGB_8888)
-                bitmap.eraseColor(Color.WHITE)
-                page.render(bitmap, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
-                bitmap
-            }
-        }
+        return renderPdfPages(cacheFile, resources.displayMetrics.widthPixels)
     }
 
     override fun onDestroy() {
         window.clearFlags(LayoutParams.FLAG_SECURE)
-        renderer?.close()
-        fileDescriptor?.close()
         super.onDestroy()
-    }
-
-    private class PdfPageAdapter(private val pages: List<Bitmap>) : RecyclerView.Adapter<PdfPageAdapter.PageViewHolder>() {
-
-        class PageViewHolder(val imageView: ImageView) : RecyclerView.ViewHolder(imageView)
-
-        override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): PageViewHolder {
-            val view = LayoutInflater.from(parent.context)
-                .inflate(R.layout.item_pdf_page, parent, false) as ImageView
-            return PageViewHolder(view)
-        }
-
-        override fun onBindViewHolder(holder: PageViewHolder, position: Int) {
-            holder.imageView.setImageBitmap(pages[position])
-        }
-
-        override fun getItemCount(): Int = pages.size
     }
 }

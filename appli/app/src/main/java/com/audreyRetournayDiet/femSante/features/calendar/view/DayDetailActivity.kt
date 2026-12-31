@@ -15,8 +15,8 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.audreyRetournayDiet.femSante.R
-import com.audreyRetournayDiet.femSante.data.cycle.CyclePhase
-import com.audreyRetournayDiet.femSante.data.cycle.CyclePhaseCalculator
+import com.audreyRetournayDiet.femSante.cycle.CyclePhase
+import com.audreyRetournayDiet.femSante.cycle.CyclePhaseCalculator
 import com.audreyRetournayDiet.femSante.features.calendar.add.EntryAddActivity
 import com.audreyRetournayDiet.femSante.room.dto.DailyEntryFull
 import com.audreyRetournayDiet.femSante.room.entity.CycleDayEntity
@@ -179,8 +179,8 @@ class DayDetailActivity : AppCompatActivity() {
             return
         }
         val phase = CyclePhaseCalculator.calculate(
-            periodDates = viewModel.periodDates.value,
-            target = selectedDate,
+            periodDays = viewModel.periodDates.value.mapTo(mutableSetOf()) { it.toEpochDay() },
+            target = selectedDate.toEpochDay(),
             profile = userStore.getCycleProfile(),
             cycleLength = userStore.getCycleLength(),
             periodLength = userStore.getPeriodLength()

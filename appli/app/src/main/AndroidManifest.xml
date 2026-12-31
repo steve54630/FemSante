@@ -37,6 +37,9 @@
             android:name=".features.calendar.view.DayDetailActivity"
             android:exported="false" />
         <activity
+            android:name=".features.calendar.view.ReportPreviewActivity"
+            android:exported="false" />
+        <activity
             android:name=".features.calendar.view.MeasureTrendActivity"
             android:exported="false" />
         <activity

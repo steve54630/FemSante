@@ -239,6 +239,7 @@
     <string name="report_format_summary">Synthèse seule</string>
     <string name="report_format_journal">Synthèse + journal jour par jour</string>
     <string name="report_privacy_note">🔒 Généré sur ton téléphone. Rien n\'est envoyé à nos serveurs — tu choisis toi-même avec qui le partager.</string>
+    <string name="report_preview">Aperçu</string>
     <string name="report_share">Partager</string>
     <string name="report_save">Enregistrer</string>
     <string name="report_saved">Récap enregistré.</string>
