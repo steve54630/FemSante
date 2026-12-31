@@ -22,6 +22,10 @@ d'IA, pas de tracking tiers. Il y a des **délais de production** (date à préc
 - Présenter un plan et attendre sa validation avant une fonctionnalité qui touche plusieurs
   fichiers.
 - Steve lance lui-même les tests. Demander avant de pousser, fusionner ou supprimer une branche.
+- **Branches** : Android sur `android-project` (PC), iOS sur `feature/ios-projet` (Mac). `develop` est la
+  référence, ne reçoit que du travail testé, et c'est par elle que chaque poste récupère le travail de l'autre
+  (`git pull` sur `develop`, puis fusion dans sa branche). `master` = production. Après une modification de
+  `appli/shared`, vérifier aussi la compilation iOS. Détail dans `CLAUDE.md` § « Branches ».
 - Commits en français, conventionnels, **sans** ligne `Co-Authored-By`.
 - Ne pas « corriger » la casse des identifiants officiels (`com.audreyRetournayDiet.femSante`).
 

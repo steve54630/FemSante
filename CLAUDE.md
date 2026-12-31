@@ -47,7 +47,7 @@ The UI language is **French**. The visual identity is a warm "soleil / joie" (su
 ## Project layout
 
 ```
-FemSante/                     ← repo root (git; branch: develop, main: master)
+FemSante/                     ← repo root (git; branches: see "Branches" below)
 ├── appli/                    ← the Android project
 │   ├── app/                  ← the app module (:app); Room schemas in app/schemas/
 │   ├── shared/               ← Kotlin Multiplatform module (:shared): recommendation engine
@@ -119,6 +119,22 @@ viewers), `di/`.
 - **Versioning**: bump `versionCode`/`versionName` in `appli/app/build.gradle` whenever a major update
   is shipped (new feature set, not a trivial fix), so the release version stays a clear signal of
   what's actually in a given build — do this as part of the change, not as an afterthought.
+
+## Branches
+
+| Branch | Role |
+|---|---|
+| `android-project` | Android work (Windows PC) |
+| `feature/ios-projet` | iOS work (Mac) |
+| `develop` | Reference branch: **only tested work**. Each platform branch picks up the other's work from here. |
+| `master` | Production: the version published to users. |
+
+- Do not commit directly on `develop` or `master`.
+- Flow: work and test on the platform branch → merge into `develop` → push. On the other machine:
+  `git pull` on `develop`, then merge `develop` into the platform branch.
+- `develop` → `master` only for a release.
+- **`appli/shared` is used by both apps.** After changing it, Android tests are not enough: the iOS build
+  must also be checked on the Mac as soon as `develop` is picked up there.
 
 ## Shared medical report (`:shared`) — what changed and how to follow it
 
