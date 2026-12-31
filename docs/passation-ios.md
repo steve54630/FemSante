@@ -260,3 +260,13 @@ deux applis.
    d'ailleurs.
 
 **Côté PC, ensuite** : vérifications sur téléphone, release signée, puis release 1.6.
+
+**Ajouts après la passation**
+
+- `femsante-api` (sur `main`) : commande `php artisan account:delete <adresse>` pour une demande de suppression reçue par
+  e-mail. Vérifier que le message vient de l'adresse du compte. Elle partage l'effacement de l'application
+  (`AccountEraser`), qui supprime maintenant aussi les commandes expirées et annulées.
+- **En attente d'Audrey** (consignes : `docs/consignes-audrey-confidentialite.md`) : le lien de la page de suppression et
+  la politique de confidentialité en PDF. À sa réponse : remplacer `Politiques de confidentialité.pdf` dans les assets,
+  tester, fusionner `develop` dans `master`, déplacer le tag `v1.6`, envoyer le bundle signé.
+- À lui fournir : l'hébergeur du serveur (nom, adresse, pays).
